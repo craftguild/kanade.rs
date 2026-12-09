@@ -1,0 +1,33 @@
+[workspace]
+members = ["crates/protocol", "crates/dsp", "crates/wasm", "crates/server", "crates/recording", "crates/cli", "tools/contract"]
+exclude = ["generated/radio"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+repository = "https://github.com/craftguild/kanade.rs"
+
+[workspace.dependencies]
+kanade-protocol = { path = "crates/protocol" }
+kanade-dsp = { path = "crates/dsp" }
+kanade-server = { path = "crates/server" }
+kanade-recording = { path = "crates/recording" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+num-complex = "0.4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "signal", "time"] }
+axum = { version = "0.8", features = ["ws"] }
+futures-util = { version = "0.3", features = ["sink"] }
+chigiri = { git = "https://github.com/craftguild/chigiri.rs", rev = "1d82bfc814f8b9c8ffb9d7d21b9816fd54b41b4c", version = "=0.2.1" }
+chigiri_axum = { git = "https://github.com/craftguild/chigiri.rs", rev = "1d82bfc814f8b9c8ffb9d7d21b9816fd54b41b4c", version = "=0.2.1" }
+craftguild-cli = { git = "https://github.com/craftguild/standards.rs", rev = "be63eefb44a850a01f4cc065c66fff2fe558ee18" }
+craftguild-cli-build = { git = "https://github.com/craftguild/standards.rs", rev = "be63eefb44a850a01f4cc065c66fff2fe558ee18" }
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"

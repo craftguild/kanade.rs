@@ -1,0 +1,193 @@
+schema_version = 2
+standards_version = "0.1.0"
+rust_output_layout = "standard"
+[[artifacts]]
+id = "wasm"
+command = "kanade-wasm"
+project = "kanade"
+kind = "rust"
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+package = "kanade-wasm"
+target = "wasm32-unknown-unknown"
+[artifacts.build.library]
+name = "kanade_wasm"
+formats = ["cdylib"]
+
+[[artifacts]]
+id = "kanade"
+command = "kanade"
+project = "kanade"
+kind = "rust"
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+package = "kanade"
+inputs = ["assets/banner.txt", "assets/third-party/NOTICE.txt", "assets/third-party/LGPL-3.0.txt", "assets/third-party/GPL-3.0.txt", "assets/third-party/LAME-COPYING.txt", "chigiri.toml", "web/next.config.mjs", "web/postcss.config.mjs"]
+input_dirs = ["graphql", "web/generated/recording", "web/graphql", "web/app", "web/components", "web/lib", "web/runtime", "web/scripts", "web/public"]
+supplemental = "web/evidence/supplemental.json"
+[artifacts.build]
+dependencies = ["wasm"]
+[artifacts.bundle]
+root = "web"
+lockfile = "web/package-lock.json"
+metafile = "web/evidence/metafile.json"
+directory = "web/out"
+command = ["npm", "--prefix", "web", "run", "build"]
+
+[[releases]]
+id = "kanade"
+initial_version = "0.1.0"
+tag_prefix = "v"
+notes = "docs/releases"
+paths = ["Cargo.toml", "Cargo.lock", "crates", "graphql", "generated/radio", "web", "tools", "assets", "docs", "scripts", ".github", "README.md", "CONTRIBUTING.md", "AGENTS.md", "Makefile", "craftguild.toml", "rust-toolchain.toml", "standards", ".gitignore"]
+[[releases.cargo]]
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+workspace = true
+packages = ["kanade", "kanade-protocol", "kanade-dsp", "kanade-wasm", "kanade-server", "kanade-recording", "kanade-contract-tools"]
+[[releases.npm]]
+manifest = "web/package.json"
+lockfile = "web/package-lock.json"
+
+[[installers]]
+artifact = "kanade"
+repository = "craftguild/kanade.rs"
+release_group = "kanade"
+transport = "curl"
+output = "scripts/install.sh"
+
+[[policies]]
+kind = "publication"
+repository = "craftguild/kanade.rs"
+manifest = "Cargo.toml"
+npm_lockfiles = ["web/package-lock.json"]
+
+[[generated]]
+owner = "kanade-radio-contract"
+manifest = ".craftguild/radio-ownership.json"
+output_root = "generated/radio"
+reproduce = ["cargo", "run", "--locked", "--quiet", "-p", "kanade-contract-tools", "--", "reproduce", "{output}"]
+rust_size_exception = true
+
+[[generated]]
+owner = "kanade-recording-web-contract"
+manifest = ".craftguild/recording-web-ownership.json"
+output_root = "web/generated/recording"
+reproduce = ["node", "web/scripts/recording-codegen.mjs", "reproduce", "{output}"]
+
+[[operations]]
+name = "check"
+artifact = "kanade"
+build = ["kanade"]
+[[operations.hooks]]
+id = "contract-ownership"
+stage = "prepare"
+argv = ["cargo", "run", "--locked", "--quiet", "-p", "kanade-contract-tools", "--", "ownership"]
+inputs = ["chigiri.toml"]
+input_dirs = ["graphql", "generated/radio"]
+outputs = [".craftguild/radio-ownership.json"]
+
+[[operations.hooks]]
+id = "recording-web-contract-ownership"
+stage = "prepare"
+argv = ["node", "web/scripts/recording-codegen.mjs", "ownership"]
+inputs = ["web/package.json", "web/package-lock.json", "web/codegen.mjs", "web/scripts/recording-codegen.mjs"]
+input_dirs = ["graphql", "web/graphql", "web/generated/recording"]
+outputs = [".craftguild/recording-web-ownership.json"]
+
+[[sources]]
+pattern = "graphql/**"
+role = "implementation"
+reason = "Canonical public GraphQL contract checked by the pinned Chigiri renderer"
+[[sources]]
+pattern = "crates/*/src/**"
+role = "implementation"
+reason = "USB actor, native services, portable DSP, browser adapter and CLI"
+[[sources]]
+pattern = "crates/*/build.rs"
+role = "implementation"
+reason = "Prepared artifact identity and SBOM embedding"
+[[sources]]
+pattern = "crates/*/tests/**"
+role = "test"
+reason = "Rust product acceptance and signal vectors"
+[[sources]]
+pattern = "crates/*/examples/**"
+role = "test-helper"
+reason = "Explicit synthetic source and filesystem assets for browser tests only"
+[[sources]]
+pattern = "tools/**"
+role = "implementation"
+reason = "Product contract ownership conversion and canonical reproduction"
+[[sources]]
+pattern = "scripts/**"
+role = "implementation"
+reason = "Standards-generated public installer"
+[[sources]]
+pattern = "generated/radio/**/*.rs"
+role = "generated"
+reason = "Canonical Chigiri ABI 8 Rust output; non-executable manifest data remains covered by complete ownership and exact regeneration"
+[[sources]]
+pattern = "web/generated/recording/**/*.ts"
+role = "generated"
+reason = "Schema-derived recording types and operation SDK checked by official GraphQL Code Generator and isolated reproduction"
+[[sources]]
+pattern = "web/graphql/**"
+role = "implementation"
+reason = "Recording GraphQL operation catalog validated against the canonical public SDL"
+[[sources]]
+pattern = "web/{app,components,lib,runtime,scripts}/**"
+role = "implementation"
+reason = "Receiver controls, Web Audio transport, visualization and asset evidence"
+[[sources]]
+pattern = "web/tests/**"
+role = "test"
+reason = "TypeScript unit and real-browser integration tests"
+[[sources]]
+pattern = "web/*.{mjs,ts}"
+role = "implementation"
+reason = "Web build and test configuration"
+[[sources]]
+pattern = "Makefile"
+role = "implementation"
+reason = "Canonical pinned standards entry and explicit dependency preparation"
+[[sources]]
+pattern = "standards/**"
+role = "implementation"
+reason = "Standards-owned fixed entry generated by the initializer"
+[[sources]]
+pattern = ".github/workflows/**"
+role = "implementation"
+reason = "Native host verification orchestration"
+
+[[adapters]]
+language = "rust"
+test = ["cargo", "test", "--locked", "--release", "--workspace", "--exclude", "kanade", "--exclude", "kanade-wasm", "--features", "kanade-server/test-source"]
+format = ["cargo", "fmt", "--all", "--check"]
+lint = ["cargo", "clippy", "--locked", "--release", "--workspace", "--exclude", "kanade-wasm", "--all-targets", "--", "-D", "warnings"]
+[[adapters]]
+language = "npm"
+test = ["npm", "--prefix", "web", "test"]
+lint = ["npm", "--prefix", "web", "run", "lint"]
+typecheck = ["npm", "--prefix", "web", "run", "typecheck"]
+
+[[commands]]
+id = "wasm-lint"
+phase = "check"
+purpose = "Check the actual browser-target Rust adapter"
+argv = ["cargo", "clippy", "--locked", "--release", "--target", "wasm32-unknown-unknown", "-p", "kanade-wasm", "--", "-D", "warnings"]
+[[commands]]
+id = "iq-replay"
+phase = "check"
+purpose = "Replay a captured SigMF archive through the actual DSP with NR off/on"
+argv = ["cargo", "test", "--locked", "--release", "-p", "kanade-recording", "--example", "iq_replay"]
+[[commands]]
+id = "binary"
+phase = "acceptance"
+purpose = "Run actual standalone binary presentation and static asset acceptance"
+argv = ["cargo", "test", "--locked", "-p", "kanade-server", "--test", "artifact", "--", "--ignored"]
+[[commands]]
+id = "browsers"
+phase = "acceptance"
+purpose = "Exercise Chigiri, raw IQ, Wasm and Web Audio in Chromium, Firefox and WebKit"
+argv = ["npm", "--prefix", "web", "run", "test:e2e"]

@@ -1,0 +1,76 @@
+fragment RecordingRunFields on RecordingRun {
+  id
+  clientRequestId
+  deviceId
+  deviceName
+  frequency
+  state
+  plannedEnd
+  scheduleName
+  error
+}
+fragment RecordingScheduleFields on RecordingSchedule {
+  id
+  name
+  deviceName
+  revision
+  status
+  configuration
+  nextStartAt
+  lastEndedAt
+  recording
+  checkedUntil
+  error
+}
+fragment RecordingFileFields on RecordingFile {
+  error
+  id
+  runId
+  startedAt
+  frequency
+  duration
+  bytes
+  deviceName
+  scheduleName
+  format
+  state
+}
+mutation StartRecording(
+  $configuration: RecordingRequestInput!
+  $requestId: String!
+) {
+  startRecording(configuration: $configuration, requestId: $requestId) {
+    ...RecordingRunFields
+  }
+}
+mutation CreateRecordingSchedule($configuration: RecordingScheduleInput!) {
+  createRecordingSchedule(configuration: $configuration) {
+    ...RecordingScheduleFields
+  }
+}
+mutation UpdateRecordingSchedule(
+  $id: String!
+  $configuration: RecordingScheduleInput!
+) {
+  updateRecordingSchedule(id: $id, configuration: $configuration) {
+    ...RecordingScheduleFields
+  }
+}
+query RecordingSchedules($page: Int!) {
+  recordingSchedules(page: $page) {
+    page
+    total
+    items {
+      ...RecordingScheduleFields
+    }
+  }
+}
+query RecordedFiles($page: Int!) {
+  recordings(page: $page) {
+    page
+    total
+    items {
+      ...RecordingFileFields
+    }
+  }
+}

@@ -1,0 +1,542 @@
+{
+  "schema_version": "chigiri/generated-crate-v1",
+  "package": {
+    "name": "kanade-radio-contract",
+    "version": "0.1.0",
+    "edition": "2024"
+  },
+  "abi": 8,
+  "generator": {
+    "schema_version": "chigiri/generator-info-v1",
+    "version": "0.2.1",
+    "revision": "1d82bfc814f8b9c8ffb9d7d21b9816fd54b41b4c",
+    "git_commit": "1d82bfc814f8b9c8ffb9d7d21b9816fd54b41b4c",
+    "dirty": false,
+    "build": {
+      "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "host": "aarch64-apple-darwin",
+      "target": "aarch64-apple-darwin",
+      "profile": "release"
+    }
+  },
+  "runtime": {
+    "source": "git",
+    "url": "https://github.com/craftguild/chigiri.rs",
+    "revision": "1d82bfc814f8b9c8ffb9d7d21b9816fd54b41b4c"
+  },
+  "provenance": {
+    "manifest_label": "chigiri.toml",
+    "manifest_sha256": "9d97f2d71f7f3239d5129aee0a13400e4a1bef93f374c6cafb53f2648b20cd79",
+    "schema_sha256": "510fcec01957974939129ef83b0683a63e890d4e4fd74bfcd34a8e994d0b920e",
+    "binding_sha256": "8530b065496fe3c2a2f4ebc18fc6018b5b97bc9d9ecd46e255be5933bd551b95",
+    "sources": [
+      {
+        "path": "schema.graphql",
+        "bytes": 4073,
+        "sha256": "39d5e53534deab948dd547586eeda6a3fb08356bf8b3bd191b4016ad1e7145af"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "Cargo.toml",
+      "bytes": 390,
+      "sha256": "106047ff42e0b4504552fbaaa8f03d1b38372a94d0ec43c6193356104f24622f"
+    },
+    {
+      "path": "src/__chigiri/assembly.rs",
+      "bytes": 14691,
+      "sha256": "163fa989ae99c25c8e0e1a158bc7bea3bbb5f48fd9fc4e28b0c314d5d13aa7aa"
+    },
+    {
+      "path": "src/__chigiri/generator_info.rs",
+      "bytes": 964,
+      "sha256": "10f85b06425bad6ccf3d5c9e0494027a386cf98d532c93ace1de936074007e63"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/dispatch.rs",
+      "bytes": 5000,
+      "sha256": "df2fb6d967bef385c6c43b5d5abdf3ea3f63064a3c1312dbdec8d75ce0deb7b6"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/device.rs",
+      "bytes": 8027,
+      "sha256": "4dbfddd2929ad0b7cc34a171b8fff506825d9171e7756a7d96ac5d15ebc79870"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/mutation.rs",
+      "bytes": 32710,
+      "sha256": "f18c053c6296ccfcecd9f6418ee1973a3c3ea6d661428e664f8633c09f0eaec2"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/query.rs",
+      "bytes": 12990,
+      "sha256": "eee0bb2e111cb632e4cf4417977c112e642ff15b96e27bdc67f72fc65103a8f2"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/receiver.rs",
+      "bytes": 40484,
+      "sha256": "9054a37696a482b46a29f0f7416af5c61b50b54a186c6c15fd5068bc601bbfd9"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_file.rs",
+      "bytes": 22889,
+      "sha256": "ffa132e2890b6ebedab2a990bec8297d267e922a0dd7c56d2b3bebf6ed6e9abb"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_file_page.rs",
+      "bytes": 8394,
+      "sha256": "0fd997d30389468128fc552143c0340c238132a3bb3cb5ea71025a9a2b41ece7"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_run.rs",
+      "bytes": 19300,
+      "sha256": "518163a2cafe3928f0bb3ae557e5d948d5ee2a0971bd1cec7c94d632694b6238"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_schedule.rs",
+      "bytes": 23134,
+      "sha256": "9a1817a27ec96f01ec8144799ed445f525adcba1ba3ca140557bfa802b65a7c3"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_schedule_page.rs",
+      "bytes": 8422,
+      "sha256": "53b52a92c68686686343a5f0dff9f22023bd3079f33d942ad153cddde4237f66"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/recording_status.rs",
+      "bytes": 12200,
+      "sha256": "b82a1866351e24277d853624549f61bee08664971614820ebf06ab55fae3ab61"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/source_capabilities.rs",
+      "bytes": 6635,
+      "sha256": "46f23952e581c3949d7e3b811bedde1acbac288cc9d08dacc2f4560352e486df"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/objects/transition.rs",
+      "bytes": 11586,
+      "sha256": "00bdac3e9545407abe38de7f0fdcd40ceacf546a85416821344d21e817a7d594"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/schema.rs",
+      "bytes": 4361,
+      "sha256": "a495666f7f7c7393dc0cce1f4b7be7b3d84fca1ae9b7550b0f92f0501dc19939"
+    },
+    {
+      "path": "src/__chigiri/internal/bridge/subscription/subscription.rs",
+      "bytes": 12596,
+      "sha256": "618557479d2479072a47bdb4b66e137574b8b02cad6631e4e7d4aca03019eafe"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/channel_config.rs",
+      "bytes": 1854,
+      "sha256": "6198d0428d7979340032c6642414ad49046d701c0fd9027f639787491d24b583"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/device.rs",
+      "bytes": 427,
+      "sha256": "f349b5adb9c20fe608ce8f224384941edd0ff12336adc13c54a4eb97350602bf"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/receiver.rs",
+      "bytes": 448,
+      "sha256": "d546b1db97d8a02d05cac431918748ce7e25c2c861a7745a59d8a16d0d339aec"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_calendar_input.rs",
+      "bytes": 5123,
+      "sha256": "2bc862cae52ccc7df191ae4152519d209ab959245dc1126597a4fa78082e6fdc"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_encoding_input.rs",
+      "bytes": 3511,
+      "sha256": "dff09c317696c97f2564c920a4993176882dcf694a8e90e7d175d37fb2a0cd68"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_file.rs",
+      "bytes": 472,
+      "sha256": "5f4a5d683e6057976c26eb41b9eaa5d0ba85171f15a03acec025c8aa7edac77a"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_file_page.rs",
+      "bytes": 485,
+      "sha256": "912988ba1fc554074e8d5dbba026db3ce3d4aeb6b5fee10c9c9f0704d3dd2d47"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_format.rs",
+      "bytes": 1706,
+      "sha256": "f9e43f71c6bfabc7e1d41e28deab6b97ccb9a3911eed1194a8a074a46fd68939"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_request_input.rs",
+      "bytes": 3580,
+      "sha256": "e052a735e20769dc3726ff06e572ba0978078f497ef22c3aa9fd0e69c6de4660"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_run.rs",
+      "bytes": 469,
+      "sha256": "2c56c22d0bb5da5052b0c5cc1304f811da8a898937ae7e366698579364c1b5ac"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_schedule.rs",
+      "bytes": 484,
+      "sha256": "d5bb81317b889339b8b822899d7fc7f8acfca552ab6695d8c0432dff6f4aa9c7"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_schedule_input.rs",
+      "bytes": 3545,
+      "sha256": "7624610d9dda5a62e956ed7ffbf8e51ca1f8a585d3773e416d0e86901490b68a"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_schedule_page.rs",
+      "bytes": 497,
+      "sha256": "c5d3c2531728994dfb1014000d050cb47bb5073a088b395dc409eac0fbd5df27"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_source_input.rs",
+      "bytes": 1851,
+      "sha256": "2f20bd4a4e9cda1d1a7f9523681f4c2d49b9460b1f4844d4134f52053b2fdbfa"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_status.rs",
+      "bytes": 478,
+      "sha256": "e7d4418e8bc9745462a3740a1a66e32488b579aba18fd9b22e8dc7bf23e2a87c"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/recording_tuning_input.rs",
+      "bytes": 7783,
+      "sha256": "8fbf4b24b43446544056806bb2405d93a301becdc42248b17b52406898a3853b"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/rf_config.rs",
+      "bytes": 2891,
+      "sha256": "83012cae47ebc81cb67b6d95381c43cc1258876972553e69baca8eb19b8d635d"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/source_capabilities.rs",
+      "bytes": 487,
+      "sha256": "3e308fb038dd18e65b7f34178c4c850052456b92c429adc4516064deb7bc94f7"
+    },
+    {
+      "path": "src/__chigiri/internal/coercion/transition.rs",
+      "bytes": 462,
+      "sha256": "9fdfcc6cb216c91021be500b6e0741fc9f4190ad420af1c9117dc7a443aefd04"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/schema.rs",
+      "bytes": 1971,
+      "sha256": "88ca69d2634c715c004bf92d3f6c63c3be04202c46b79220e81a64dd465732e9"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/channel_config.rs",
+      "bytes": 2092,
+      "sha256": "ed23a606f41df0f3c17a9041969f477d923acc5fdf0ce3b1da11a0cc5425b3fc"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/device.rs",
+      "bytes": 2490,
+      "sha256": "5bf688b55ca631f4b995fcf3cdefb059918e47a75dfa6981a40d3c788ae0b544"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/mutation.rs",
+      "bytes": 23165,
+      "sha256": "679024bd76c7615169a94c9dba01028437f23fc67d96fdf3df7c1ec4442dd8cc"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/query.rs",
+      "bytes": 6553,
+      "sha256": "0223d5d4df310bd1a7d6c6bb0ed0a0cf99712fc97d320e715604f0a043dde873"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/receiver.rs",
+      "bytes": 11910,
+      "sha256": "2ee751b18ee70b56f6d45f8d0792c05bc4f328557331dd94d5d5ec5de11d4f36"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_calendar_input.rs",
+      "bytes": 5359,
+      "sha256": "a3c57eb65cb2650ff4bc0253279b957f2b89487de336911b563a3f4b0007a598"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_encoding_input.rs",
+      "bytes": 3789,
+      "sha256": "079c815483b0a0dde238edbc1f7cbcffc13a8a48411a11640417d068d4fb2390"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_file.rs",
+      "bytes": 6585,
+      "sha256": "0600ac60df4e316f6ae691178e10f95ee847aca80d2a490179471771704f48ea"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_file_page.rs",
+      "bytes": 2616,
+      "sha256": "b6e1447c0ce3391e410b9cb050581f5756ebca4f1f9f5b63c83c057f09f6ee2d"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_format.rs",
+      "bytes": 2239,
+      "sha256": "18376f34ae3427421685a31f1edc29f0161640103a116f9dd0274add9fb8ca47"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_request_input.rs",
+      "bytes": 3872,
+      "sha256": "8dad10c696a07bed261a226b62ab6f3175c196ed223e2cb2c97551d9eab72edb"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_run.rs",
+      "bytes": 5406,
+      "sha256": "6248fdaef259d71d5bea626bd75ef31d99f2fbc8f1c6c111d45f506640208992"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_schedule.rs",
+      "bytes": 6528,
+      "sha256": "6aa6e4625e4099cc945c4fda29cfdd30258e8d0b88728820f7872114d7d5fffc"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_schedule_input.rs",
+      "bytes": 3711,
+      "sha256": "8468fe441a5bc3d70ec237d28000651cde3f867e3f6804951e2ac77072fc6b86"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_schedule_page.rs",
+      "bytes": 2628,
+      "sha256": "1d2ef34a8c6ebcaa5bf87c65b6945ad8c0f32d41cc53c760d7b9d031a7f04f63"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_source_input.rs",
+      "bytes": 2026,
+      "sha256": "334c457bc431edb08192c8cb8b69597340bc37dff7053ad50684f60e3b4a6fc0"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_status.rs",
+      "bytes": 3576,
+      "sha256": "602b0964f650d650b36ae63056b381360ee41cc3bc729d11220cd1448d3c1d97"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/recording_tuning_input.rs",
+      "bytes": 8253,
+      "sha256": "bd72a4fbfce90ffad44b2bbbea019c24b5585d0dc6b14fdabb75e703a9041218"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/rf_config.rs",
+      "bytes": 3126,
+      "sha256": "02192d70af4326b4bc86e4ec7100637f35cb00727b0a0fea7ee63730a09b1194"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/source_capabilities.rs",
+      "bytes": 1863,
+      "sha256": "c4396832edb12395a5adc59f25e60b3aab9a45596372dde73ff187a5a554605f"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/subscription.rs",
+      "bytes": 3597,
+      "sha256": "7d56d519e5139af89001727c915dd448b7133d3828e3a0c336c1443b4c7c952f"
+    },
+    {
+      "path": "src/__chigiri/internal/descriptor/types/transition.rs",
+      "bytes": 3464,
+      "sha256": "21365618db965d81d0da53ac38aa4ec6e56dfe2000e7aa21138ccde10445c4bb"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/device.rs",
+      "bytes": 2479,
+      "sha256": "40df1d2eaa3f3c32ebd2c6c8f5998305ca8eef151dd574d0882765cd71a9da2f"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/mutation.rs",
+      "bytes": 2489,
+      "sha256": "8a32b0cc25f8a1d802aca95f9eaffe13b7097157fa6804903a20c89d155e8bfc"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/query.rs",
+      "bytes": 2474,
+      "sha256": "4560d2416d83e194b122beb40257bcf99fdca9f7a4a2d3a73f86a5124aa556a7"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/receiver.rs",
+      "bytes": 2489,
+      "sha256": "64902d87aca6e52bb976b6d92752f8ea22cb084a47589f40b343302a9d445dc9"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_file.rs",
+      "bytes": 2515,
+      "sha256": "9bb9f3a2d38ade56282a47a7f6aa74c9604f2e3290c3814f498020687dc4adcc"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_file_page.rs",
+      "bytes": 2601,
+      "sha256": "ad538ad6b52a38fc32d133162eacb834039bb14c15cd9d300ccd6a6214617c6a"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_run.rs",
+      "bytes": 2510,
+      "sha256": "df24831c248c64369e367126dbec1a67321fd9c273f0a44e0fb1324d5cad9540"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_schedule.rs",
+      "bytes": 2602,
+      "sha256": "a634d7e3f150c05b8cc12a6ebebabf6b59182b595bb01355bdf9e871c83fd16d"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_schedule_page.rs",
+      "bytes": 2621,
+      "sha256": "e8359a6c58f2fa194c79d2b8b3b93efd64b1d8663ef76e5d34a16cf62ec32d36"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/recording_status.rs",
+      "bytes": 2591,
+      "sha256": "9b1e3435a4a70a9480b5a561c45999241f13021de3075ae3a3e8396606290cf5"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/source_capabilities.rs",
+      "bytes": 2606,
+      "sha256": "f79d74f427a683c500bb35030161d134a4bb245a6f22f52767e691c3de1b238a"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/subscription.rs",
+      "bytes": 3432,
+      "sha256": "51a031eca905964ca6fcf433821def8f51f1b1ebee9441e3819f44cc2960dc49"
+    },
+    {
+      "path": "src/__chigiri/internal/dispatch/transition.rs",
+      "bytes": 2499,
+      "sha256": "61936e8dc81de3af83c804c035c4f32a4c66129132db216b5ab049bca37cb151"
+    },
+    {
+      "path": "src/__chigiri/mod.rs",
+      "bytes": 1347,
+      "sha256": "41be7d34df40a04814af63e47d1ed717a3eaf9fcdad6ad8c7d4e9d7d68f8e4fb"
+    },
+    {
+      "path": "src/__chigiri/modules.rs",
+      "bytes": 15061,
+      "sha256": "43cc60c3017a445abe395699050ec7f39695ad14c100918c482f8aff8fd11a14"
+    },
+    {
+      "path": "src/__chigiri/resolvers/mutation.rs",
+      "bytes": 6220,
+      "sha256": "de0163e3bcd3ec3ae814771f8e4af5dfdde07541e6a2ca26e66ddf9f7f0f883d"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/device.rs",
+      "bytes": 1125,
+      "sha256": "6c36fd0cee1ea7215fd41c99797009d83c908af666ba5ce7a9f69306e0be8097"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/receiver.rs",
+      "bytes": 5401,
+      "sha256": "11b0510f1faf52ebadb852ff1739f1a05f12ebeb13aa280f70093c90bab6cb77"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_file.rs",
+      "bytes": 3171,
+      "sha256": "2e8d25beebee5e319529b16deac9078aa89e681faf689c7fcd2cd1cc6232d0b6"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_file_page.rs",
+      "bytes": 1157,
+      "sha256": "43c46d6be29488ac5194d135914aef4c329034e97fb2cb2479b47b98d319cc2f"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_run.rs",
+      "bytes": 2797,
+      "sha256": "5b3da92766e2f7f62090eff0e47cffdcb13e12efddd5b033ae028dc7c31f0c0c"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_schedule.rs",
+      "bytes": 3304,
+      "sha256": "247ad0fbc6d70b46d2f349207e4955902526d21162a8c21fdd1681a08f6515c4"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_schedule_page.rs",
+      "bytes": 1181,
+      "sha256": "1212c3874a1c589964d1843f45357840aee98e3cb14910833de158051c6d386f"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/recording_status.rs",
+      "bytes": 1767,
+      "sha256": "d17fa046a1bb11510f991aa21daf719ed12e5673a4f8661534004e47de244c0a"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/source_capabilities.rs",
+      "bytes": 966,
+      "sha256": "358c6362b7e17777676c6007e0ba4cae18f0de6f1257c57f049e9f820e3528ed"
+    },
+    {
+      "path": "src/__chigiri/resolvers/objects/transition.rs",
+      "bytes": 1639,
+      "sha256": "96e985f884599d2060971ea584ea0b4e19d6bc6c640e7b917d0b741d198e3508"
+    },
+    {
+      "path": "src/__chigiri/resolvers/query.rs",
+      "bytes": 2011,
+      "sha256": "5842b7fb23b00c318fb7ae4337ef589e1fb4faad2922e9c7e553be4a308895b2"
+    },
+    {
+      "path": "src/__chigiri/resolvers/subscription.rs",
+      "bytes": 2739,
+      "sha256": "25c8d37a6e13425746606aea994d2b5cc9209b018cdaacccd2070982df2308a9"
+    },
+    {
+      "path": "src/__chigiri/schema_types.rs",
+      "bytes": 1404,
+      "sha256": "005c09dce3797719db3ad6844d594b057f70453448f6fde748513c9adb5bb13f"
+    },
+    {
+      "path": "src/__chigiri/sources.rs",
+      "bytes": 101,
+      "sha256": "4443c98ea7a06f739a375254dbe48c5afdca40ad7b67f3db728b81e6dda13915"
+    },
+    {
+      "path": "src/__chigiri/types/channel_config.rs",
+      "bytes": 148,
+      "sha256": "c1c4d7bbb5014c6e9ea2acb32d4a6572734752462858d348c26aa3df1df95968"
+    },
+    {
+      "path": "src/__chigiri/types/recording_calendar_input.rs",
+      "bytes": 429,
+      "sha256": "6454236d4120182b5eff93b75ba213c0ca4e0a42fb66fd08db69902c06ba8bcc"
+    },
+    {
+      "path": "src/__chigiri/types/recording_encoding_input.rs",
+      "bytes": 277,
+      "sha256": "08b545252751af34cdd9a468d6e59229ac7efab93a3abf0a6ef035f2ec9da62c"
+    },
+    {
+      "path": "src/__chigiri/types/recording_format.rs",
+      "bytes": 175,
+      "sha256": "99dc4f152502e2c41102d5b0a13248072bf3dacc0841eb7f0ec994e0b32108d6"
+    },
+    {
+      "path": "src/__chigiri/types/recording_request_input.rs",
+      "bytes": 353,
+      "sha256": "e2b2c22fdf5a334269113922055007a73d2c551e8f125e170697979a617cea9a"
+    },
+    {
+      "path": "src/__chigiri/types/recording_schedule_input.rs",
+      "bytes": 364,
+      "sha256": "b6f8aac0c74e9998bd8017b9d984ce9073da143c44ba06c976a2e58ade0d5414"
+    },
+    {
+      "path": "src/__chigiri/types/recording_source_input.rs",
+      "bytes": 159,
+      "sha256": "46dbb45b3769dd929678e67cbaeee70a608414861abd57f9ae8f8bfdf6c45bd9"
+    },
+    {
+      "path": "src/__chigiri/types/recording_tuning_input.rs",
+      "bytes": 476,
+      "sha256": "403e1469ae3185a1528a087d32a048efcb7ab2bf03fd6b02ff52de67519ff942"
+    },
+    {
+      "path": "src/__chigiri/types/rf_config.rs",
+      "bytes": 200,
+      "sha256": "073ff8eba426f477615b40d74c75f6732466e1b5d5c44958fe7364c59dc450e4"
+    },
+    {
+      "path": "src/lib.rs",
+      "bytes": 501,
+      "sha256": "88b1b1d7e35946621e39976546454887167d10f4213285b2b9560f1f087d8a84"
+    }
+  ]
+}

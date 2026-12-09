@@ -1,0 +1,195 @@
+type Query {
+  devices: [Device!]!
+  receiver(streamId: String!): Receiver!
+  recordingStatus: RecordingStatus!
+  recordingSchedules(page: Int!): RecordingSchedulePage!
+  recordings(page: Int!): RecordingFilePage!
+}
+type Mutation {
+  createRecordingSchedule(
+    configuration: RecordingScheduleInput!
+  ): RecordingSchedule!
+  updateRecordingSchedule(
+    id: String!
+    configuration: RecordingScheduleInput!
+  ): RecordingSchedule!
+  deleteRecordingSchedule(id: String!): Boolean!
+  startRecording(
+    configuration: RecordingRequestInput!
+    requestId: String!
+  ): RecordingRun!
+  stopRecording(id: String!): Boolean!
+  deleteRecording(id: String!): Boolean!
+  connectReceiver(streamId: String!, deviceId: String!): Receiver!
+  configureReceiver(streamId: String!, config: RfConfig!): Receiver!
+  tuneReceiver(streamId: String!, channel: ChannelConfig!): Receiver!
+  centerReceiver(streamId: String!): Receiver!
+  startReceiver(streamId: String!): Receiver!
+  stopReceiver(streamId: String!): Receiver!
+  disconnectReceiver(streamId: String!): Receiver!
+}
+type Subscription {
+  deviceEvents: [Device!]!
+  recordingEvents: RecordingStatus!
+  receiverEvents(streamId: String!): Receiver!
+}
+input RfConfig {
+  centerHz: Int!
+  sampleRateHz: Int!
+  gainDb: Float
+  ppm: Int!
+}
+input ChannelConfig {
+  frequencyHz: Int!
+  bandwidthHz: Int!
+}
+enum RecordingFormat {
+  WAV
+  FLAC
+  MP3
+  IQ
+}
+input RecordingEncodingInput {
+  format: RecordingFormat!
+  bitrateMode: String!
+  bitrate: Int!
+  quality: Int!
+  compression: Int!
+}
+input RecordingSourceInput {
+  gainDb: Float
+  ppm: Int!
+}
+input RecordingTuningInput {
+  frequency: Int!
+  mode: String!
+  bandwidth: Int!
+  emphasis: Int!
+  squelch: Float!
+  squelchMode: String!
+  audioMode: String!
+  noiseReduction: Boolean!
+  highPass: Float!
+  lowPass: Float!
+  decimation: Int!
+  iqCorrection: Boolean!
+  invertIq: Boolean!
+}
+input RecordingRequestInput {
+  deviceId: String!
+  deviceName: String!
+  tuning: RecordingTuningInput!
+  source: RecordingSourceInput!
+  encoding: RecordingEncodingInput!
+}
+input RecordingCalendarInput {
+  start: String!
+  frequency: String!
+  interval: Int!
+  weekdays: [String!]!
+  monthDay: Int
+  nth: Int
+  until: String
+  durationMinutes: Int!
+}
+input RecordingScheduleInput {
+  requestId: String
+  name: String!
+  request: RecordingRequestInput!
+  calendar: RecordingCalendarInput!
+  revision: Int
+}
+type Device {
+  id: String!
+  name: String!
+  serial: String!
+}
+type Receiver {
+  revision: Int!
+  controller: Boolean!
+  recordingLocked: Boolean!
+  suspensionReason: String
+  subscriberCount: Int!
+  tuningMinHz: Int!
+  tuningMaxHz: Int!
+  streamId: String!
+  state: String!
+  generation: Int!
+  centerHz: Int!
+  sampleRateHz: Int!
+  gainDb: Float
+  ppm: Int!
+  capabilities: SourceCapabilities!
+  error: String
+  tuner: String!
+  supportsHf: Boolean!
+  receivedBytes: Float!
+  droppedBlocks: Float!
+  history: [Transition!]!
+}
+type Transition {
+  id: Int!
+  from: String
+  to: String!
+  at: String!
+  reason: String!
+}
+type SourceCapabilities {
+  tunerAgc: Boolean
+  maxSampleRateHz: Int
+}
+
+type RecordingStatus {
+  revision: Int!
+  timezone: String!
+  activeRuns: [RecordingRun!]!
+  lastFailure: RecordingRun
+  scheduleWarning: String
+}
+type RecordingSchedulePage {
+  page: Int!
+  total: Int!
+  items: [RecordingSchedule!]!
+}
+type RecordingFilePage {
+  page: Int!
+  total: Int!
+  items: [RecordingFile!]!
+}
+type RecordingSchedule {
+  id: String!
+  name: String!
+  deviceName: String!
+  revision: Int!
+  status: String!
+  configuration: String!
+  nextStartAt: String
+  lastEndedAt: String
+  recording: Boolean!
+  checkedUntil: String!
+  error: String
+}
+type RecordingRun {
+  id: String!
+  clientRequestId: String
+  deviceId: String!
+  deviceName: String!
+  frequency: Int!
+  state: String!
+  plannedEnd: String
+  scheduleName: String
+  error: String
+}
+type RecordingFile {
+  error: String
+  id: String!
+  runId: String!
+  startedAt: String!
+  frequency: Int!
+  duration: Float!
+  bytes: Float!
+  deviceName: String!
+  scheduleName: String
+  format: RecordingFormat!
+  state: String!
+}

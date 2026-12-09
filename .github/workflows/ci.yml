@@ -1,0 +1,135 @@
+name: Native qualification
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      installer_version:
+        description: Published version to install and uninstall instead of rebuilding
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}-${{ github.event_name }}-${{ inputs.installer_version }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    if: inputs.installer_version == ''
+    name: Native ${{ matrix.target }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: warp-macos-15-arm64-6x
+            target: aarch64-apple-darwin
+            timeout: 25
+          - os: warp-ubuntu-2404-x64-8x
+            target: x86_64-unknown-linux-gnu
+            timeout: 45
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KANADE_BINARY: ${{ github.workspace }}/target/${{ matrix.target }}/release/kanade
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Select the pinned native and Wasm toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          test "$(rustc -vV | sed -n 's/^host: //p')" = '${{ matrix.target }}'
+          test -z "$(git status --porcelain)"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          cache-on-failure: true
+          cache-directories: .ci-tools
+      - name: Prepare the fixed engine and dependencies
+        run: |
+          make setup
+          make deps
+      - name: Prepare browser engines and system libraries
+        working-directory: web
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Provide a Linux audio output for real AudioWorklet playback
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=kanade_test
+          pactl set-default-sink kanade_test
+          pactl info
+      - name: Prepare pinned build and measurement tools
+        shell: bash
+        run: |
+          if ! test -x .ci-tools/bin/wasm-bindgen; then
+            cargo install wasm-bindgen-cli --version 0.2.126 --locked --root .ci-tools
+          fi
+          if ! test -x .ci-tools/bin/tokei; then
+            cargo install tokei --version 15.0.0 --locked --root .ci-tools
+          fi
+          echo "$GITHUB_WORKSPACE/.ci-tools/bin" >> "$GITHUB_PATH"
+      - name: Standard checks
+        run: make check
+      - name: Actual executable acceptance
+        run: make acceptance ACCEPTANCE_ARGS='--gate binary'
+      - name: Synthetic browser acceptance with live test progress
+        run: npm --prefix web run test:e2e -- --reporter=line
+      - name: Package verified outputs from this commit
+        run: |
+          test -z "$(git status --porcelain)"
+          make package PACKAGE_ARGS="--group kanade --output '$RUNNER_TEMP/kanade-release-assets'"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.target }}-${{ github.sha }}
+          path: ${{ runner.temp }}/kanade-release-assets/
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-failure-${{ matrix.target }}-${{ github.sha }}
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  installer:
+    if: github.event_name == 'workflow_dispatch' && inputs.installer_version != ''
+    name: Installer ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [warp-macos-15-arm64-6x, warp-ubuntu-2404-x64-8x]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise the published installer in an isolated destination
+        env:
+          RELEASE_VERSION: ${{ inputs.installer_version }}
+        shell: bash
+        run: |
+          destination="$RUNNER_TEMP/kanade-install"
+          sh scripts/install.sh --version "$RELEASE_VERSION" --bindir "$destination"
+          "$destination/kanade" --version
+          "$destination/kanade" --help
+          "$destination/kanade" sbom > "$RUNNER_TEMP/kanade-installed.bom.json"
+          sh scripts/install.sh --uninstall --bindir "$destination"
+          test ! -e "$destination/kanade"

@@ -1,0 +1,29 @@
+[package]
+name = "kanade-recording"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+[dependencies]
+kanade-dsp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+sea-orm = { version = "=2.0.4", features = ["macros", "sqlx-sqlite", "runtime-tokio", "with-json"] }
+sea-orm-migration = { version = "=2.0.4", features = ["sqlx-sqlite", "runtime-tokio"] }
+jscalendar-kit = "=0.1.0"
+jiff = "0.2.23"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["clock"] }
+hound = "3.5"
+flacenc = { version = "=0.5.1", default-features = false }
+mp3lame-encoder = "=0.3.0"
+mp3lame-sys = "=0.2.0"
+tracing = "0.1"
+tar = { version = "=0.4.46", default-features = false }
+[dev-dependencies]
+tempfile = "3"
+symphonia = { version = "0.5", features = ["mp3", "flac", "wav", "pcm"] }

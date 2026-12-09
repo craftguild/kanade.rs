@@ -1,0 +1,12 @@
+kanade.rs MP3 component notices
+
+MP3 recording uses mp3lame-encoder 0.3.0 and mp3lame-sys 0.2.0, licensed under GNU LGPL version 3. The latter bundles LAME 4.0; its COPYING is reproduced below. No local changes are made to these components.
+
+LAME: https://lame.sourceforge.io/
+Rust bindings: https://github.com/DoumanAsh/mp3lame-encoder
+Native source: https://github.com/DoumanAsh/mp3lame-sys
+Exact source archives:
+https://crates.io/api/v1/crates/mp3lame-encoder/0.3.0/download
+https://crates.io/api/v1/crates/mp3lame-sys/0.2.0/download
+
+The kanade source checkout, Cargo.lock, rust-toolchain.toml, Makefile and pinned CraftGuild build recipe provide the application source and rebuild instructions. See docs/guides/third-party.md for rebuilding with modified MP3 components. The application source remains MIT OR Apache-2.0. These component licenses and their required notices remain applicable to a combined executable.
