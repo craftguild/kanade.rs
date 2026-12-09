@@ -1,6 +1,6 @@
 # Standalone reception
 
-Open [Web SDR](https://web-sdr.x-apps.io) in Chrome to receive with your own USB device without installing the native application.
+Open [Web SDR](https://sdr.x-apps.io) in Chrome to receive with your own USB device without installing the native application.
 The site provides the interface and Wasm processing; it does not provide a remote receiver or a synthetic signal.
 
 To serve the same interface locally from a built executable:

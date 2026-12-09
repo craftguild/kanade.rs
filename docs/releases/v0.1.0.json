@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "group": "kanade",
+  "config_hash": "81a0990f4e522f87ef10824676af2699339d6675ecb806ed61e1ab5bba2ba8fe",
+  "head": "e7f97b123c865be8f5e4dd0eb75c0abd709caa24",
+  "base": null,
+  "current": "0.1.0",
+  "next": "0.1.0",
+  "tag": "v0.1.0",
+  "bump": "none",
+  "mode": "normal",
+  "prepared": false,
+  "receipt_path": "docs/releases/v0.1.0.json",
+  "notes": "# v0.1.0\n\nGroup: `kanade`\n\nCompare: `repository root (initial release)` → `e7f97b123c865be8f5e4dd0eb75c0abd709caa24`\n\n## Changes\n\n- feat: initial import (e7f97b123c865be8f5e4dd0eb75c0abd709caa24)\n",
+  "changes": [
+    {
+      "path": "docs/releases/v0.1.0.md",
+      "before": null,
+      "after": "8731f39064d45782cb8116ef54529a58d613478fb937452543c1b930f2ceb4b3"
+    }
+  ]
+}

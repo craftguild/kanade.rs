@@ -18,7 +18,7 @@ The interface receiving a synthetic FM stereo test signal; this is a presentatio
 
 ## Quick start
 
-Open [Web SDR](https://web-sdr.x-apps.io) in Chrome to try standalone reception without installing kanade.rs.
+Open [Web SDR](https://sdr.x-apps.io) in Chrome to try standalone reception without installing kanade.rs.
 Connect a supported RTL2832U receiver and an antenna, close other applications using the receiver, then press Listen and choose it in Chrome's USB dialog.
 Enter a locally receivable frequency in Hz and select the matching demodulation mode.
 You should see the spectrum and waterfall update; adjust Volume to listen and press Stop to release USB.
