@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "group": "kanade",
+  "config_hash": "a4813ce1acd1de13ffde720ca6e05f22e54efaeb41ba99cbed12fc1c0af015b7",
+  "head": "f435c4261695d5c7ae147f1c0398622d9b7e7dff",
+  "base": "v0.1.0",
+  "current": "0.1.0",
+  "next": "0.2.0",
+  "tag": "v0.2.0",
+  "bump": "minor",
+  "mode": "normal",
+  "prepared": false,
+  "receipt_path": "docs/releases/v0.2.0.json",
+  "notes": "# v0.2.0\n\nGroup: `kanade`\n\nCompare: `v0.1.0` → `f435c4261695d5c7ae147f1c0398622d9b7e7dff`\n\n## Changes\n\n- feat: improve stereo reception and add an NR evaluator (bf6a3fb2a810c0a250dba57dc39abdf14f0d69a4)\n- fix: include all noise reduction crates in the release group (f435c4261695d5c7ae147f1c0398622d9b7e7dff)\n",
+  "changes": [
+    {
+      "path": "Cargo.toml",
+      "before": "bfd9b1b2aa1201ca0392a7656105ae0da95a7dbc3f1e2765900f131343831c8d",
+      "after": "2bd9f2885c8435cbbbfd2cbd223008635bf3df9fc232038e949ce05473239d8c"
+    },
+    {
+      "path": "Cargo.lock",
+      "before": "fa9b9970c25643df5d39ff9e0992936cc503b1765255625a9a18198f797dc858",
+      "after": "02f0a2529018e9ad406f5a615d64256d890961974be12782db6bc79db09ce9f8"
+    },
+    {
+      "path": "web/package.json",
+      "before": "08a75bf39347b40dfeac33c2d7948a66be4527cfa59e2d2a54f519e85d1108db",
+      "after": "e9df592267e7acd18d13551e738d7c2c4f2fe47848394f4cce869815d8602a35"
+    },
+    {
+      "path": "web/package-lock.json",
+      "before": "48c9513643b47e22ef63c243fb295c481d8f0d5537d734139836cdcd0f495168",
+      "after": "4104c7d88c78f1dc9f03203afee67d6dc0ec0d6186069bb604dbaba9f36300ad"
+    },
+    {
+      "path": "docs/releases/v0.2.0.md",
+      "before": null,
+      "after": "4168e7911518a492df4079b7b90cf7b669d4ee17aa15fe99b33a549902d6b171"
+    }
+  ]
+}

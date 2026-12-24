@@ -2060,7 +2060,7 @@ dependencies = [
 
 [[package]]
 name = "kanade"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "craftguild-cli",
@@ -2075,7 +2075,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-contract-tools"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chigiri_codegen",
  "serde_json",
@@ -2084,7 +2084,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-dsp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "nr-cross-spectrum",
@@ -2102,7 +2102,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-nr-eval"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "craftguild-cli",
  "craftguild-cli-build",
@@ -2122,7 +2122,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-protocol"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror",
 ]
@@ -2136,7 +2136,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-recording"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "flacenc",
@@ -2161,7 +2161,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "chigiri",
@@ -2193,7 +2193,7 @@ dependencies = [
 
 [[package]]
 name = "kanade-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "craftguild-cli",
  "craftguild-cli-build",
@@ -2479,7 +2479,7 @@ dependencies = [
 
 [[package]]
 name = "nr-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "num-complex",
  "thiserror",
@@ -2487,7 +2487,7 @@ dependencies = [
 
 [[package]]
 name = "nr-cross-spectrum"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -2495,7 +2495,7 @@ dependencies = [
 
 [[package]]
 name = "nr-fm-physics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -2503,7 +2503,7 @@ dependencies = [
 
 [[package]]
 name = "nr-impulse"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -2511,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "nr-log-mmse"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -2519,7 +2519,7 @@ dependencies = [
 
 [[package]]
 name = "nr-spectral"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -2528,7 +2528,7 @@ dependencies = [
 
 [[package]]
 name = "nr-spp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
@@ -4528,7 +4528,7 @@ dependencies = [
 
 [[package]]
 name = "us6738610b1"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "nr-core",
  "num-complex",
