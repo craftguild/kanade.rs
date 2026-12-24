@@ -54,7 +54,12 @@ paths = ["Cargo.toml", "Cargo.lock", "crates", "graphql", "generated/radio", "we
 manifest = "Cargo.toml"
 lockfile = "Cargo.lock"
 workspace = true
-packages = ["kanade", "kanade-protocol", "kanade-dsp", "kanade-wasm", "kanade-server", "kanade-recording", "kanade-contract-tools", "kanade-nr-eval"]
+packages = [
+    "kanade", "kanade-protocol", "kanade-dsp", "kanade-wasm",
+    "kanade-server", "kanade-recording", "kanade-contract-tools", "kanade-nr-eval",
+    "nr-core", "nr-cross-spectrum", "nr-fm-physics", "nr-impulse",
+    "nr-log-mmse", "nr-spectral", "nr-spp", "us6738610b1",
+]
 [[releases.npm]]
 manifest = "web/package.json"
 lockfile = "web/package-lock.json"
