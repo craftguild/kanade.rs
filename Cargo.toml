@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/protocol", "crates/dsp", "crates/wasm", "crates/server", "crates/recording", "crates/cli", "tools/contract"]
+members = ["crates/protocol", "crates/dsp", "crates/wasm", "crates/server", "crates/recording", "crates/cli", "crates/nr-*", "crates/us*", "tools/contract"]
 exclude = ["generated/radio"]
 resolver = "3"
 

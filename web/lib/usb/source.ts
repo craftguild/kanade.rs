@@ -1,4 +1,4 @@
-import type { RtlDevice } from "@jtarrio/webrtlsdr/rtlsdr.js";
+import type { RtlDevice, SampleBlock } from "@jtarrio/webrtlsdr/rtlsdr.js";
 import {
   defaultRf,
   defaultSettings,
@@ -16,6 +16,8 @@ export type UsbFrame = {
   sampleRate: number;
   centerHz: number;
 };
+const USB_BLOCK_SAMPLES = 32768;
+const USB_READ_AHEAD = 2;
 const delay = (ms: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms));
 async function openDevice(device: USBDevice): Promise<RtlDevice> {
@@ -220,10 +222,21 @@ export class WebUsbSource {
     this.pool.reset();
   }
   private async read(token: number) {
+    const rtl = this.rtl!;
+    const pending: Promise<SampleBlock>[] = [];
+    const enqueue = () => {
+      const reading = rtl.readSamples(USB_BLOCK_SAMPLES);
+      // Observe every failure immediately, even if an earlier read is pending.
+      // Closing the device releases the other outstanding transfers.
+      void reading.catch((error) => this.fail(error, token));
+      pending.push(reading);
+    };
     try {
+      for (let i = 0; i < USB_READ_AHEAD; i++) enqueue();
       while (this.active && token === this.token) {
-        const block = await this.rtl!.readSamples(32768);
+        const block = await pending.shift()!;
         if (!this.active || token !== this.token) break;
+        enqueue();
         if (!block.data.byteLength || block.data.byteLength % 2)
           throw new Error("Invalid USB I/Q block");
         this.receivedBytes += block.data.byteLength;
@@ -238,6 +251,9 @@ export class WebUsbSource {
       }
     } catch (error) {
       this.fail(error, token);
+    } finally {
+      // RF changes must wait for all old-generation reads to finish.
+      await Promise.allSettled(pending);
     }
   }
   private async pace(token: number) {

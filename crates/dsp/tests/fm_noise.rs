@@ -3,6 +3,9 @@ use std::f64::consts::TAU;
 
 const RATE: f64 = 1_024_000.0;
 const AUDIO_RATE: f64 = 48_000.0;
+const MIN_PROGRAM_SNR_IMPROVEMENT_DB: f64 = 3.5;
+// Standard WFM limits difference-band attenuation to preserve stereo cues.
+const MIN_STANDARD_STEREO_SNR_IMPROVEMENT_DB: f64 = 3.35;
 
 fn config(reduce: bool) -> Config {
     Config {
@@ -85,8 +88,7 @@ fn channel_signal_at(
         let t = n as f64 / rate;
         let [left, right] = channels(t);
         let mpx = if stereo {
-            (left + right) / 2.0
-                + (left - right) / 2.0 * (TAU * 38_000.0 * t).cos()
+            (left + right) / 2.0 - (left - right) / 2.0 * (TAU * 38_000.0 * t).sin()
                 + 0.1 * (TAU * 19_000.0 * t).cos()
         } else {
             left
@@ -144,11 +146,16 @@ fn quiet_spectral_kurtosis(pcm: &[f32], channel: usize) -> f64 {
         / 192.0
 }
 
-fn resumed_tone(pcm: &[f32], channel: usize, frequency: f64) -> f64 {
+fn resumed_tone(pcm: &[f32], channel: usize, frequency: f64, delay: usize) -> f64 {
     let mut real = 0.0;
     let mut imaginary = 0.0;
     let count = 1920;
-    for (n, frame) in pcm.chunks_exact(2).skip(92_160).take(count).enumerate() {
+    for (n, frame) in pcm
+        .chunks_exact(2)
+        .skip(92_160 + delay)
+        .take(count)
+        .enumerate()
+    {
         let phase = TAU * frequency * n as f64 / AUDIO_RATE;
         real += frame[channel] as f64 * phase.cos();
         imaginary += frame[channel] as f64 * phase.sin();
@@ -165,6 +172,7 @@ fn fm_quiet_passages_do_not_develop_sparse_moving_spectral_peaks() {
     let mut receiver = Receiver::new(config(true)).unwrap();
     let filtered = receiver.process(&iq).unwrap();
     assert!(receiver.stereo_locked());
+    let delay = (receiver.nr_status().delay_seconds * AUDIO_RATE).round() as usize;
     for channel in [0, 1] {
         let before = quiet_spectral_kurtosis(&plain, channel);
         let after = quiet_spectral_kurtosis(&filtered, channel);
@@ -174,8 +182,8 @@ fn fm_quiet_passages_do_not_develop_sparse_moving_spectral_peaks() {
             "NR must not turn a quiet noise floor into spectral outliers"
         );
         let frequency = if channel == 0 { 1000.0 } else { 2200.0 };
-        let onset =
-            resumed_tone(&filtered, channel, frequency) / resumed_tone(&plain, channel, frequency);
+        let onset = resumed_tone(&filtered, channel, frequency, delay)
+            / resumed_tone(&plain, channel, frequency, 0);
         eprintln!("resumed channel {channel}: tone retention {onset:.3}");
         assert!(
             onset > 0.8,
@@ -188,6 +196,7 @@ fn measure(pcm: &[f32], channel: usize) -> (f64, f64, f64) {
     let samples: Vec<_> = pcm
         .chunks_exact(2)
         .skip(14_400)
+        .take(14_400)
         .map(|pair| pair[channel] as f64)
         .collect();
     let mut residual =
@@ -214,8 +223,9 @@ fn compare(noise: f64, stereo: bool) {
     for reduce in [false, true] {
         let mut receiver = Receiver::new(config(reduce)).unwrap();
         let pcm = receiver.process(&iq).unwrap();
-        let left = measure(&pcm, 0);
-        let right = measure(&pcm, 1);
+        let delay = (receiver.nr_status().delay_seconds * AUDIO_RATE).round() as usize;
+        let left = measure(&pcm[delay * 2..], 0);
+        let right = measure(&pcm[delay * 2..], 1);
         eprintln!(
             "noise {noise}, stereo {stereo}, NR {reduce}: locked {}, L {left:?}, R {right:?}",
             receiver.stereo_locked()
@@ -229,11 +239,16 @@ fn compare(noise: f64, stereo: bool) {
     }
     let (plain, _) = results[0];
     let (filtered, _) = results[1];
+    let minimum_snr_improvement = if stereo {
+        MIN_STANDARD_STEREO_SNR_IMPROVEMENT_DB
+    } else {
+        MIN_PROGRAM_SNR_IMPROVEMENT_DB
+    };
     let snr_improvement = 20.0 * ((plain.0 / plain.1) / (filtered.0 / filtered.1)).log10();
     eprintln!("program-level matched SNR improvement: {snr_improvement:.3} dB");
     assert!(
-        snr_improvement >= 3.5,
-        "NR must improve SNR without gaining credit for attenuating the program"
+        snr_improvement >= minimum_snr_improvement,
+        "NR must improve SNR by {minimum_snr_improvement:.2} dB without gaining credit for attenuating the program"
     );
     assert!(
         filtered.1 > plain.1 * 0.8,
@@ -248,9 +263,10 @@ fn compare(noise: f64, stereo: bool) {
         assert!(right.2 > results[0].1.2 * 0.8);
         let plain_right = results[0].1;
         let right_snr = 20.0 * ((plain_right.0 / plain_right.2) / (right.0 / right.2)).log10();
+        eprintln!("right-channel program-level matched SNR improvement: {right_snr:.3} dB");
         assert!(
-            right_snr >= 3.5,
-            "Right-channel program-normalized SNR must improve"
+            right_snr >= minimum_snr_improvement,
+            "Right-channel program-normalized SNR must improve by {minimum_snr_improvement:.2} dB"
         );
         assert!(
             filtered.1 > right.1 * 5.0 && right.2 > filtered.2 * 5.0,
@@ -315,10 +331,13 @@ fn fm_reduction_handles_flat_discriminator_noise_without_a_stereo_pilot() {
             let pcm = receiver.process(&iq).unwrap();
             assert!(!receiver.stereo_locked());
             assert!(pcm.chunks_exact(2).all(|frame| frame[0] == frame[1]));
-            pcm
+            (
+                pcm,
+                (receiver.nr_status().delay_seconds * AUDIO_RATE).round() as usize,
+            )
         };
-        let plain_pcm = render(false);
-        let filtered_pcm = render(true);
+        let (plain_pcm, _) = render(false);
+        let (filtered_pcm, delay) = render(true);
         let plain = measure(&plain_pcm[..57_600], 0);
         let filtered = measure(&filtered_pcm[..57_600], 0);
         let improvement = 20.0 * ((plain.0 / plain.1) / (filtered.0 / filtered.1)).log10();
@@ -348,7 +367,10 @@ fn fm_reduction_handles_flat_discriminator_noise_without_a_stereo_pilot() {
             after < before * 1.2,
             "Do not replace flat noise with moving spectral peaks"
         );
-        assert!(resumed_tone(&filtered_pcm, 0, 1000.0) > resumed_tone(&plain_pcm, 0, 1000.0) * 0.8);
+        assert!(
+            resumed_tone(&filtered_pcm, 0, 1000.0, delay)
+                > resumed_tone(&plain_pcm, 0, 1000.0, 0) * 0.8
+        );
     }
 }
 
@@ -397,11 +419,21 @@ fn fm_reduction_preserves_clean_high_frequency_stereo_content() {
     }
 }
 
-fn matrix_coefficient(pcm: &[f32], frequency: f64, side: bool) -> num_complex::Complex64 {
+fn matrix_coefficient(
+    pcm: &[f32],
+    frequency: f64,
+    side: bool,
+    delay: usize,
+) -> num_complex::Complex64 {
     let mut real = 0.0;
     let mut imaginary = 0.0;
     let mut count = 0;
-    for (n, pair) in pcm.chunks_exact(2).skip(14_400).enumerate() {
+    for (n, pair) in pcm
+        .chunks_exact(2)
+        .skip(14_400 + delay)
+        .take(19_200)
+        .enumerate()
+    {
         let sample = (f64::from(pair[0])
             + if side {
                 -f64::from(pair[1])
@@ -438,27 +470,31 @@ fn fm_reduction_preserves_quiet_stereo_cues_under_a_strong_common_program() {
             .unwrap();
             let pcm = receiver.process(&iq).unwrap();
             assert!(receiver.stereo_locked());
-            pcm
+            (
+                pcm,
+                (receiver.nr_status().delay_seconds * AUDIO_RATE).round() as usize,
+            )
         };
-        let plain = render(false);
-        let filtered = render(true);
+        let (plain, _) = render(false);
+        let (filtered, delay) = render(true);
         for frequency in [1000.0, 6000.0, 11000.0] {
-            let ratio = |pcm: &[f32]| {
-                matrix_coefficient(pcm, frequency, true) / matrix_coefficient(pcm, frequency, false)
+            let ratio = |pcm: &[f32], delay| {
+                matrix_coefficient(pcm, frequency, true, delay)
+                    / matrix_coefficient(pcm, frequency, false, delay)
             };
-            let width = |pcm: &[f32]| ratio(pcm).norm();
-            let phase_error = (ratio(&filtered) / ratio(&plain)).arg().abs();
+            let width = |pcm: &[f32], delay| ratio(pcm, delay).norm();
+            let phase_error = (ratio(&filtered, delay) / ratio(&plain, 0)).arg().abs();
             assert!(
                 phase_error < 0.3,
                 "NR must preserve the phase relationship of stereo cues"
             );
-            let retention = width(&filtered) / width(&plain);
-            let mid_retention = matrix_coefficient(&filtered, frequency, false).norm()
-                / matrix_coefficient(&plain, frequency, false).norm();
+            let retention = width(&filtered, delay) / width(&plain, 0);
+            let mid_retention = matrix_coefficient(&filtered, frequency, false, delay).norm()
+                / matrix_coefficient(&plain, frequency, false, 0).norm();
             eprintln!(
                 "rate {rate}, stereo cue {frequency} Hz: side/mid {:.4} -> {:.4}, retention {retention:.3}, mid retention {mid_retention:.3}",
-                width(&plain),
-                width(&filtered)
+                width(&plain, 0),
+                width(&filtered, delay)
             );
             assert!(
                 (0.85..1.15).contains(&retention),
@@ -506,22 +542,24 @@ fn diffuse_stereo_stops_without_a_colored_noise_tail() {
             [(mid + side) * active, (mid - side) * active]
         });
         let render = |reduce| {
-            Receiver::new(Config {
+            let mut receiver = Receiver::new(Config {
                 sample_rate: 2_400_000.0,
                 bandwidth_hz: 200_000.0,
                 ..config(reduce)
             })
-            .unwrap()
-            .process(&iq)
-            .unwrap()
+            .unwrap();
+            let pcm = receiver.process(&iq).unwrap();
+            (
+                pcm,
+                (receiver.nr_status().delay_seconds * AUDIO_RATE).round() as usize,
+            )
         };
-        let plain = render(false);
-        let filtered = render(true);
+        let (plain, _) = render(false);
+        let (filtered, delay) = render(true);
         let windows = [31_200..36_000, 40_800..48_000, 62_400..76_800];
         let before = side_noise_levels_in(&plain, windows.clone());
-        // Compare the same input epochs after the fixed 4096-sample WFM delay.
+        // Compare the same input epochs after MPX and audio NR delays.
         // Keep the existing 3 dB noise-tail limit, independent of added latency.
-        let delay = (4096.0 * AUDIO_RATE / 300_000.0).round() as usize;
         let after =
             side_noise_levels_in(&filtered, windows.map(|r| r.start + delay..r.end + delay));
         for index in 0..2 {
@@ -538,8 +576,8 @@ fn diffuse_stereo_stops_without_a_colored_noise_tail() {
                     < quiet_spectral_kurtosis(&plain, channel) * 1.2
             );
             assert!(
-                resumed_tone(&filtered, channel, 1000.0)
-                    > resumed_tone(&plain, channel, 1000.0) * 0.8
+                resumed_tone(&filtered, channel, 1000.0, delay)
+                    > resumed_tone(&plain, channel, 1000.0, 0) * 0.8
             );
         }
     }

@@ -1,8 +1,8 @@
 use super::*;
-use crate::entities::{history, run};
+use crate::entities::{history, run, schedule};
 use sea_orm::IntoActiveModel;
 use sea_orm::{
-    ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder,
+    ColumnTrait, ConnectionTrait, EntityTrait, PaginatorTrait, QueryFilter, QueryOrder,
     sea_query::{Alias, Table},
 };
 fn request() -> crate::RecordRequest {
@@ -24,6 +24,79 @@ fn schedule_input(start: &str, frequency: &str, until: Option<&str>) -> crate::S
 async fn save_visibility_schedule(store: &Store, input: crate::ScheduleInput) -> crate::Schedule {
     let event = crate::calendar::event(&input, store.timezone()).unwrap();
     store.save_schedule(None, input, event, 0).await.unwrap()
+}
+#[tokio::test]
+async fn legacy_recording_settings_reopen_and_retry_without_new_history() {
+    let directory = tempfile::tempdir().unwrap();
+    let config = directory.path().join("config");
+    let audio = directory.path().join("audio");
+    let store = Store::open(&config, &audio).await.unwrap();
+    let mut input = schedule_input("2028-06-03T09:00:00", "once", None);
+    input.request.encoding.format = crate::RecordingFormat::Flac;
+    let scheduled = save_visibility_schedule(&store, input).await;
+    let request = &scheduled.input.request;
+    let owner = Some((scheduled.id.as_str(), scheduled.name.as_str()));
+    let (recording, _) = store
+        .create_run("legacy-request", request, owner, None)
+        .await
+        .unwrap();
+    store
+        .run_state(&recording.id, "failed", None)
+        .await
+        .unwrap();
+
+    let mut legacy_run = run::Entity::find_by_id(&recording.id)
+        .one(&store.0.db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into_active_model();
+    let mut snapshot = json(request).unwrap();
+    assert_eq!(snapshot["encoding"]["format"], "FLAC");
+    snapshot["encoding"]["format"] = "flac".into();
+    let tuning = snapshot["tuning"].as_object_mut().unwrap();
+    tuning.remove("audioMode");
+    tuning.insert("stereo".into(), false.into());
+    let mono: crate::RecordRequest = decode(snapshot.clone()).unwrap();
+    assert_eq!(mono.tuning.audio_mode, kanade_dsp::AudioMode::Mono);
+    snapshot["tuning"]["stereo"] = true.into();
+    legacy_run.request = Set(snapshot);
+    legacy_run.update(&store.0.db).await.unwrap();
+
+    let mut legacy_schedule = schedule::Entity::find_by_id(&scheduled.id)
+        .one(&store.0.db)
+        .await
+        .unwrap()
+        .unwrap()
+        .into_active_model();
+    let mut snapshot = json(&scheduled.input).unwrap();
+    snapshot["request"]["encoding"]["format"] = "flac".into();
+    let tuning = snapshot["request"]["tuning"].as_object_mut().unwrap();
+    tuning.remove("audioMode");
+    tuning.insert("stereo".into(), true.into());
+    legacy_schedule.input = Set(snapshot);
+    legacy_schedule.update(&store.0.db).await.unwrap();
+
+    let history_count = history::Entity::find().count(&store.0.db).await.unwrap();
+    drop(store);
+    let store = Store::open(&config, &audio).await.unwrap();
+    let decoded = store.schedule(&scheduled.id).await.unwrap();
+    assert_eq!(decoded.input.request, *request);
+    let unchanged = store
+        .save_schedule(Some(&scheduled.id), decoded.input, decoded.event, 0)
+        .await
+        .unwrap();
+    assert_eq!(unchanged.revision, scheduled.revision);
+    let (same, created) = store
+        .create_run("legacy-request", request, owner, None)
+        .await
+        .unwrap();
+    assert!(!created);
+    assert_eq!(same.id, recording.id);
+    assert_eq!(
+        history::Entity::find().count(&store.0.db).await.unwrap(),
+        history_count
+    );
 }
 #[tokio::test]
 async fn expired_schedules_are_hidden_without_removing_records_history_or_audio() {

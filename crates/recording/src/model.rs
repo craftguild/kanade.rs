@@ -17,6 +17,7 @@ pub struct Tuning {
     pub emphasis: u32,
     pub squelch: f32,
     pub squelch_mode: String,
+    #[serde(alias = "stereo", deserialize_with = "deserialize_audio_mode")]
     pub audio_mode: AudioMode,
     pub noise_reduction: bool,
     pub high_pass: f32,
@@ -26,6 +27,24 @@ pub struct Tuning {
     pub iq_correction: bool,
     pub invert_iq: bool,
 }
+
+fn deserialize_audio_mode<'de, D>(deserializer: D) -> std::result::Result<AudioMode, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum SavedAudioMode {
+        Current(AudioMode),
+        Stereo(bool),
+    }
+    Ok(match SavedAudioMode::deserialize(deserializer)? {
+        SavedAudioMode::Current(mode) => mode,
+        SavedAudioMode::Stereo(true) => AudioMode::Auto,
+        SavedAudioMode::Stereo(false) => AudioMode::Mono,
+    })
+}
+
 impl Tuning {
     pub fn config(&self, rate: u32, center: u32) -> Result<Config> {
         let mode = match self.mode.as_str() {

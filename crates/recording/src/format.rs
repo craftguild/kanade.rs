@@ -3,9 +3,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum RecordingFormat {
+    #[serde(alias = "wav")]
     Wav,
+    #[serde(alias = "flac")]
     Flac,
+    #[serde(alias = "mp3")]
     Mp3,
+    #[serde(alias = "iq")]
     Iq,
 }
 impl RecordingFormat {

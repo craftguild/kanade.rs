@@ -50,7 +50,7 @@ impl Store {
             if input.revision != Some(old.revision) {
                 return Err(Error("Schedule changed; reload before editing".into()));
             }
-            if old.input == json(&input)? && old.event == event && old.status == "enabled" {
+            if json(&previous)? == json(&input)? && old.event == event && old.status == "enabled" {
                 tx.rollback().await?;
                 return self.schedule(&old.id).await;
             }

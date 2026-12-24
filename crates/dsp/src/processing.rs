@@ -1,6 +1,4 @@
-use crate::SignalObservations;
 use crate::filters::lowpass;
-use crate::nr_parameters::blanker;
 use num_complex::Complex32;
 use std::f32::consts::TAU;
 
@@ -64,32 +62,6 @@ impl Sideband {
     }
 }
 
-pub struct NoiseBlanker {
-    power: f32,
-    previous: Complex32,
-}
-impl Default for NoiseBlanker {
-    fn default() -> Self {
-        Self {
-            power: blanker::INITIAL_POWER,
-            previous: Complex32::default(),
-        }
-    }
-}
-impl NoiseBlanker {
-    pub fn push(&mut self, sample: Complex32, observations: &SignalObservations) -> Complex32 {
-        let power = observations.input_power;
-        if power
-            > self.power.max(blanker::MIN_TRACKED_POWER) * blanker::IMPULSE_TO_TRACKED_POWER_RATIO
-        {
-            return self.previous;
-        }
-        self.power += blanker::POWER_UPDATE_PER_SAMPLE * (power - self.power);
-        self.previous = sample;
-        sample
-    }
-}
-
 pub struct AudioFilter {
     hp: f32,
     lp: f32,
@@ -97,18 +69,27 @@ pub struct AudioFilter {
     high: [f32; 2],
 }
 impl AudioFilter {
+    pub(crate) fn coefficients(&self) -> [f32; 2] {
+        [self.hp, self.lp]
+    }
     pub fn new(rate: f32, high_pass: f32, low_pass: f32) -> Self {
-        Self {
-            hp: if high_pass > 0.0 {
+        Self::from_coefficients([
+            if high_pass > 0.0 {
                 1.0 - (-TAU * high_pass / rate).exp()
             } else {
                 0.0
             },
-            lp: if low_pass > 0.0 {
+            if low_pass > 0.0 {
                 1.0 - (-TAU * low_pass / rate).exp()
             } else {
                 1.0
             },
+        ])
+    }
+    pub(crate) fn from_coefficients([hp, lp]: [f32; 2]) -> Self {
+        Self {
+            hp,
+            lp,
             low: [0.0; 2],
             high: [0.0; 2],
         }
@@ -121,29 +102,5 @@ impl AudioFilter {
             *value = self.low[channel];
         }
         sample
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn blanker_suppresses_impulses_and_preserves_the_previous_signal() {
-        let mut blanker = NoiseBlanker::default();
-        let signal = Complex32::new(0.2, 0.1);
-        let evidence = SignalObservations {
-            input_power: signal.norm_sqr(),
-            ..SignalObservations::default()
-        };
-        for _ in 0..200 {
-            assert_eq!(blanker.push(signal, &evidence), signal);
-        }
-        let impulse = Complex32::new(5.0, -6.0);
-        let impulse_evidence = SignalObservations {
-            input_power: impulse.norm_sqr(),
-            ..SignalObservations::default()
-        };
-        assert_eq!(blanker.push(impulse, &impulse_evidence), signal);
-        assert_eq!(blanker.push(signal, &evidence), signal);
     }
 }

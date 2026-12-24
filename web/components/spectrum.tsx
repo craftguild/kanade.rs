@@ -54,7 +54,7 @@ export default function Spectrum({
     return () => observer.disconnect();
   }, []);
   const capture = metrics ?? {
-    sampleRate: 2_000_000,
+    sampleRate: 2_048_000,
     center: frequency + (centered ? 0 : 500_000),
   };
   const {
@@ -176,7 +176,7 @@ export default function Spectrum({
               compact
               label={t("displaySpan")}
               value={span}
-              options={[0, 2000000, 1000000, 500000, 100000].map((value) => ({
+              options={[0, 2048000, 1000000, 500000, 100000].map((value) => ({
                 value,
                 label: value ? value / 1000 + " kHz" : t("fullCapture"),
               }))}

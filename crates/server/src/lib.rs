@@ -1,4 +1,4 @@
-//! Local receiver services. Signal processing stays in the browser.
+//! Local receiver, streaming and recording services with shared Rust DSP.
 #![forbid(unsafe_code)]
 mod actor;
 mod admission;

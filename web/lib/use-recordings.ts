@@ -33,12 +33,12 @@ export function useRecordings(view: View, enabled = true) {
     items: [],
   });
   const operation = useRef(false);
-  const seenFailure = useRef("");
   const seenWarning = useRef("");
   const refresh = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!enabled) return;
     void useRecordingSession.persist.rehydrate();
+    let lastFailureId: string | null | undefined;
     const client = createClient({
       url: `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/graphql`,
       retryAttempts: 3,
@@ -56,10 +56,14 @@ export function useRecordings(view: View, enabled = true) {
             const failure = result.data.recordingEvents.lastFailure;
             const warning = result.data.recordingEvents.scheduleWarning;
             const notices: string[] = [];
-            if (failure?.error && seenFailure.current !== failure.id) {
-              seenFailure.current = failure.id;
+            if (
+              failure?.error &&
+              lastFailureId !== undefined &&
+              lastFailureId !== failure.id
+            ) {
               notices.push(failure.error);
             }
+            lastFailureId = failure?.id ?? null;
             if (warning && seenWarning.current !== warning)
               notices.push(warning);
             seenWarning.current = warning ?? "";

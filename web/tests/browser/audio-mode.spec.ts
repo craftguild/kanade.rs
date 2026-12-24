@@ -4,7 +4,7 @@ test.skip(
   "Synthetic audio policy acceptance only",
 );
 
-test("audio mode controls WFM output, persists and remains unavailable for mono-only demodulators", async ({
+test("audio mode controls WFM/AM output, persists and remains unavailable for mono-only demodulators", async ({
   page,
 }) => {
   await page.goto("/");
@@ -27,6 +27,14 @@ test("audio mode controls WFM output, persists and remains unavailable for mono-
     .click();
   await page
     .getByRole("option", { name: "Amplitude modulation (AM)", exact: true })
+    .click();
+  await expect(mode).toBeEnabled();
+  await expect(mode).toHaveText("Force Stereo");
+  await page
+    .getByRole("combobox", { name: "Demodulation", exact: true })
+    .click();
+  await page
+    .getByRole("option", { name: "Narrowband FM (NFM)", exact: true })
     .click();
   await expect(mode).toBeDisabled();
   await expect(mode).toHaveText("Mono");

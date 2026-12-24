@@ -23,12 +23,13 @@ make acceptance
 
 Ordinary tests use synthetic I/Q and temporary recording storage.
 Physical receiver checks require the explicit opt-in described in [verification](docs/design/verification.md#physical-acceptance).
-State which checks ran, which were skipped and which host/receiver combinations remain unverified.
+Report executed checks and skipped cases, including the host and receiver used.
 
 ## Source and documentation
 
 Edit the canonical GraphQL SDL and regenerate contracts rather than editing generated files.
 Preserve receiver generation isolation, shared-device ownership and transactional recording history.
+For Web changes, consult the documentation bundled with the pinned Next.js package in `web/node_modules/next/dist/docs/`.
 Retain DSP method citations and distinguish published equations from implementation-specific adaptations.
-Keep guides focused on current, reproducible behavior; local logs, captures and exploratory notes do not belong in the public source tree.
+Document current behavior with reproducible instructions.
 Retain the project and third-party license notices.

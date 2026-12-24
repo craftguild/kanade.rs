@@ -3,7 +3,7 @@
 kanade.rs separates receiver ownership, signal processing and presentation.
 The [GraphQL schema](../../graphql/schema.graphql) defines controls and status; binary I/Q travels separately through the versioned [wire protocol](../../crates/protocol/src/lib.rs).
 The same [portable Rust DSP](../../crates/dsp/src/lib.rs) serves browser playback and native audio recording.
-The [architecture decision records](../adr/README.md) preserve the background and tradeoffs behind these current contracts.
+See the [architecture decision records](../adr/README.md) for technical rationale.
 
 ## Process roles
 
@@ -28,14 +28,15 @@ The first attached session controls shared gain, PPM and explicit RF settings; t
 A channel or centering request can move the shared RF center only while retaining every reserved channel.
 Incompatible requests fail without changing the current capture or accepted settings.
 
-Capture uses 75% of a known source maximum, otherwise the 2.00 MS/s fallback.
+Capture uses 75% of a known source maximum, otherwise the 2.048 MS/s fallback.
 The native RTL adapter reports a 3.2 MS/s driver limit, yielding 2.4 MS/s; this is a backend contract, not a measurement of each physical receiver.
 Channel allocation uses the usable 88% of capture width and includes channel bandwidth at both edges.
 GraphQL subscriptions publish current RF settings, session-specific tuning limits, controller status and inventory changes.
 Session revisions prevent late responses from overwriting newer state.
 
 Acquisition stops after the final active listener stops.
-The device is released after the final attached session disconnects; closing a relay connection removes only its own sessions.
+The device is released after the final attached session disconnects.
+Active recordings hold their own sessions, and closing a relay connection removes only its own sessions.
 A failed start or stop closes the browser's partially opened resources so socket cleanup can release ownership.
 A source transport failure ends the session; the next Listen opens a new one.
 
@@ -50,7 +51,7 @@ A source transport failure ends the session; the next Listen opens a new one.
 | Connecting, Configuring or Stopping | The actor completes the current operation before processing another command |
 
 Each accepted transition records identity, previous/new state, UTC timestamp and reason.
-History is process-local and bounded to 128 entries per session, including the initial state.
+Each native session records its initial state and retains the latest 128 entries in memory.
 Rejected requests and no-ops do not append successful transitions.
 Hardware configuration failures release ownership because the actual applied configuration is uncertain.
 Transient receiver sessions have no database or durable Header–Detail records.
@@ -74,8 +75,8 @@ A sample-duration pool decouples USB read completions from browser delivery:
 
 The bounded capacity includes the target, the largest observed USB read and a delivery chunk.
 Acquisition continues while clients are slow; overflow drops complete chunks and marks the next frame discontinuous.
-Pool transitions have process-local ordering and structured logs, without another durable lifecycle.
-The 200 ms target intentionally favors continuity; USB completion granularity and audio output buffering add latency.
+Pool transitions are ordered and logged within the current process.
+The pool adds at least 200 ms at startup and after underflow, with additional latency from USB completions and audio output buffering.
 Native recorders tap I/Q before this pool and before browser acknowledgements.
 
 ## Browser processing and presentation
@@ -85,6 +86,8 @@ An AudioWorklet consumes stereo PCM through bounded shared-memory transport.
 Configuration and generation changes clear stale processing/output state; browser settings become current only after application succeeds.
 [DSP design](dsp.md) describes mode-specific filters, Audio mode and optional pilot/sideband observations.
 Mono output selection does not stop observations used by noise reduction.
+The [NR pipeline](nr-pipeline.md) validates domain/rate/data dependencies between independent method crates and keeps original I/Q available to stages.
+The [method sources](../ip/README.md) identify implemented NR methods and their cited publications.
 
 The worklet measures L/R RMS and peaks before playback volume.
 Peaks hold for 500 ms and fall at 18 dB/s using consumed-audio time.
@@ -117,7 +120,9 @@ The WebUSB driver handles device registers and raw bytes only; Rust/Wasm still o
 Secure-context capability checks guard access, and a user gesture opens the USB chooser.
 Authorized-device and physical USB events update discovery.
 
-The tab's USB controller serializes operations and maintains the same bounded receiver snapshots/history.
+The tab's USB controller serializes control operations and retains the latest 32 receiver transitions in memory.
+Two bulk reads remain queued on the same USB connection to overlap transfer completion latency, while delivery preserves request order.
+Stop and retuning drain both old-generation reads before changing RF settings or starting a new generation; a failed transfer releases the source.
 Stop, failure and cleanup cancel reads and release the interface.
 Retuning resets buffered I/Q and advances generation before delivery resumes.
 The browser uses its own bounded 200 ms pool with explicit underflow/overflow handling.
@@ -128,10 +133,9 @@ Server-only recording controls remain visible but disabled and do not create API
 The recording owner uses SQLite through SeaORM, with official ordered named migrations.
 The initial migration uses frozen entity models; subsequent schema changes add new migrations.
 Pending migrations run transactionally, and an OS lock prevents two schedulers from sharing one state directory.
-No database procedures, custom functions or triggers are used.
 
 A Schedule is a JSCalendar template with Enabled, NeedsAttention and Deleted states.
-The stored IANA server time zone and `jscalendar-kit` Event determine recurrence; no parallel cron representation is maintained.
+The stored IANA server time zone and `jscalendar-kit` Event determine recurrence.
 Registration, date edits and daily checks validate a rolling two-year horizon and connected reservation overlaps.
 A schedule's name, device, reception parameters and encoding form an immutable bundle; only calendar fields can change, guarded by a revision.
 Rejected edits change neither revision nor successful history.
@@ -148,7 +152,8 @@ Active recordings lock RF settings for their compatible reservation component.
 Gain, tuner AGC and PPM must agree; compatible listeners continue while incompatible listeners retain their intent in a suspended state.
 Scheduled recording can end an incompatible manual run at its published deadline.
 Releasing the lock recalculates listening coverage without undoing an explicit Stop.
-Each recording has a bounded independent queue; overflow or a changed capture generation fails honestly rather than silently dropping data.
+Each recording has its own bounded queue.
+Overflow or a changed capture generation fails the recording and reports the cause.
 
 Audio outputs encode 48 kHz stereo PCM as WAV, FLAC or MP3 through the shared portable DSP.
 I/Q outputs bypass DSP and preserve original complex samples in an uncompressed SigMF archive with applied RF rate/center and reception metadata.
@@ -164,6 +169,8 @@ Listen and Rec are independent; either can stop while the other continues.
 Tab-scoped manual request identities select which runs the reception Stop recording button owns.
 The global activity dialog lists all active runs and can stop each independently, including schedules; stopping a scheduled run preserves future reservations.
 Subscription state determines current activity rather than late HTTP acknowledgements.
+The first subscription snapshot initializes the last failure ID.
+Later snapshots raise a failure alert only when the ID changes and the failure includes an error.
 These UI claims are selection state, not API authorization.
 
 New schedule snapshots committed reception settings when its form opens.

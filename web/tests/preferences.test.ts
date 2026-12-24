@@ -69,9 +69,9 @@ describe("saved receiver preferences", () => {
       settings: { ...preferenceDefaults.settings, invertIq: true },
     });
     expect(restorePreferences(null)).toEqual(preferenceDefaults);
-    expect(preferenceDefaults.source.sampleRateHz).toBe(2_000_000);
-    expect(preferenceDefaults.span).toBe(2_000_000);
-    expect(restorePreferences({ span: 2048000 }).span).toBe(2_000_000);
+    expect(preferenceDefaults.source.sampleRateHz).toBe(2_048_000);
+    expect(preferenceDefaults.span).toBe(2_048_000);
+    expect(restorePreferences({ span: 2048000 }).span).toBe(2_048_000);
   });
   it("recovers from corrupt JSON or unavailable storage without blocking reception setup", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

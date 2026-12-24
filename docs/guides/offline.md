@@ -46,5 +46,4 @@ Keep previous hashed files available while deploying a new version; a mixed depl
 Send the isolation headers described in [standalone hosting](standalone.md#static-hosting) on the original responses so offline HTML preserves shared-memory audio support.
 The native executable supplies these headers and the Service Worker revalidation policy.
 
-The icon uses a Lucide AudioWaveform-derived glass mark over a generated marbled background in the level-meter colors.
-Its delivery sizes are in `web/public/icons/`; the original raster is `assets/pwa-icon.png`, with the Lucide license served at `/notices/lucide.txt`.
+The static assets include the [Lucide license](../../web/public/notices/lucide.txt) at `/notices/lucide.txt`.

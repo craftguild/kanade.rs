@@ -1,13 +1,12 @@
-# 0004: Buffer 200 ms of I/Q for continuity rather than minimum latency
+# 0004: Buffer 200 ms of I/Q for continuous delivery
 
 - Status: Accepted
 - Recorded: 2026-12-08
 
 ## Context
 
-USB completion batches made downstream data arrival intermittent even when acquisition was continuous.
-The discussion considered pooling several read batches, then replaced that driver-specific count with a duration because batch sizes vary.
-The product explicitly accepts added software-radio latency to support continuous delivery and richer processing.
+USB transfers complete in batches whose sizes and timing vary.
+Paced delivery needs a buffer measured in samples at the applied capture rate.
 
 ## Decision
 
@@ -31,7 +30,7 @@ Filling gaps with silence or synthetic I/Q would invent data rather than preserv
 
 Startup and underflow recovery intentionally wait for sample duration, with further USB/audio buffering latency still possible.
 Pacing does not reduce the USB driver's own delay or guarantee that a stalled host recovers without drops.
-Native recording taps before the browser pool, so its timing can differ from delayed listening; that offset is accepted rather than adding a recording alignment buffer.
+Native recording taps I/Q before the browser pool and can lead delayed playback.
 
 ## References
 

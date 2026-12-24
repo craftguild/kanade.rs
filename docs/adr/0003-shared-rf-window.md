@@ -1,13 +1,12 @@
 # 0003: Share one physical RF window across independent listeners
 
-- Status: Accepted
+- Status: Accepted; the fallback-rate choice is superseded by [0011](0011-aligned-fallback-capture-rate.md)
 - Recorded: 2026-12-08
 
 ## Context
 
-The remote-source discussion clarified that a USB receiver captures a finite band around a tuned RF center, rather than every supported station simultaneously.
-Separate UIs should be able to listen independently when their channels fit inside that band.
-Allowing every UI to retune shared hardware arbitrarily would change the samples delivered to its peers.
+One USB receiver captures a finite band around its RF center.
+Listeners can tune independently while their full channel bandwidths fit inside the shared capture.
 Source sample-rate limits differ and are not always available.
 
 ## Decision
@@ -26,7 +25,7 @@ Demodulation and software audio settings remain local to each listener.
 
 ## Alternatives
 
-Exclusive single-UI reception is simpler but prevents the requested shared listening.
+Exclusive ownership per UI prevents shared reception.
 Always following the latest selected station would disrupt existing subscribers.
 Requesting an arbitrarily wide capture or assuming a maximum exists cannot remove hardware limits.
 

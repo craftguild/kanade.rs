@@ -23,7 +23,7 @@ export const preferenceDefaults: Preferences = {
   settings: defaultSettings,
   source: defaultRf,
   volume: 0.65,
-  span: 2_000_000,
+  span: 2_048_000,
   centered: false,
 };
 const object = (value: unknown): Record<string, unknown> =>
@@ -145,8 +145,8 @@ export function restorePreferences(value: unknown): Preferences {
     source,
     volume: number(saved.volume, preferenceDefaults.volume, 0, 1),
     span: choice(
-      saved.span === 2048000 ? 2000000 : saved.span,
-      [0, 2000000, 1000000, 500000, 100000],
+      saved.span,
+      [0, 2048000, 1000000, 500000, 100000],
       preferenceDefaults.span,
     ),
     centered: boolean(saved.centered, false),

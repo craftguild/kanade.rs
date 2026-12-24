@@ -5,10 +5,8 @@
 
 ## Context
 
-An interesting live passage should be capturable immediately for later NR work.
-Audio-only recordings have already lost RF, demodulation and reduction choices, so they cannot reproduce every subsequent DSP comparison from the same input.
-The RAW demodulator is an I/Q audio monitor and is not equivalent to preserving the source samples.
-A useful capture must retain enough context to replay the chosen reception setup without knowing an internal filename or keeping a browser session alive.
+Repeatable RF and DSP comparisons require the acquired I/Q samples and the applied reception settings.
+Raw I/Q monitoring produces audio-rate samples, while replayable capture needs the source sample rate and RF center.
 
 ## Decision
 

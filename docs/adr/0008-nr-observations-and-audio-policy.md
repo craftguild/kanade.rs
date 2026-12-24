@@ -2,13 +2,12 @@
 
 - Status: Accepted
 - Recorded: 2026-12-08
+- NR implementation and composition partially superseded by [0012](0012-research-selected-nr-pipeline.md); observation/output-policy separation remains accepted.
 
 ## Context
 
-Listening comparisons showed that lower noise alone could come with lost stereo width, muffled program detail or artificial metallic/reverberant sound.
-Protecting stereo content only through its relationship to the center program was insufficient for independent left/right information.
-Mono output also does not mean that raw pilot or sideband observations should be discarded.
-The requested direction was to combine published methods with receiver-specific evidence and the established naturalness constraints, rather than copy another receiver's implementation.
+Stereo difference information can contain wanted audio independent of the sum.
+Pilot and sideband measurements describe the received signal and can support noise estimation for any output policy.
 
 ## Decision
 
@@ -38,12 +37,11 @@ Treating a fixed nominal stereo carrier as synchronized would overstate what an 
 Residual noise is an accepted tradeoff when stronger processing damages naturalness or wanted detail.
 Output choice and available evidence are related but separate responsibilities, with aligned delays and bounded transient filter memory.
 Use known-program retention/phase/artifact checks and matched listening; a lower RMS or larger side energy alone does not establish better audio.
-Algorithm parameters and individual trial results remain outside this ADR; changing the processing strategy requires a new decision record.
 
 ## References
 
 - [Methods, original sources and local adaptations](../design/dsp.md)
 - [Audio policy and observations](../design/dsp.md#audio-policy-and-available-observations)
 - [Output decoder](../../crates/dsp/src/audio.rs)
-- [Typed observation context](../../crates/dsp/src/observations.rs)
+- [Typed observation context](../../crates/nr-core/src/observations.rs)
 - [Comparison principles](../design/verification.md#dsp-comparisons)

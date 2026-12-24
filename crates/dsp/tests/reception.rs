@@ -16,15 +16,17 @@ fn config(mode: Mode) -> Config {
     }
 }
 fn signal(mode: Mode, seconds: f64, stereo: bool) -> Vec<u8> {
+    signal_at_rate(mode, seconds, stereo, RATE)
+}
+fn signal_at_rate(mode: Mode, seconds: f64, stereo: bool, rate: f64) -> Vec<u8> {
     let mut phase = 0.0;
     let mut iq = Vec::new();
-    for n in 0..(RATE * seconds) as usize {
-        let t = n as f64 / RATE;
+    for n in 0..(rate * seconds) as usize {
+        let t = n as f64 / rate;
         let left = 0.3 * (TAU * 1000.0 * t).sin();
         let right = 0.2 * (TAU * 2200.0 * t).sin();
         let mpx = if stereo {
-            (left + right) / 2.0
-                + (left - right) / 2.0 * (TAU * 38_000.0 * t).cos()
+            (left + right) / 2.0 - (left - right) / 2.0 * (TAU * 38_000.0 * t).sin()
                 + 0.1 * (TAU * 19_000.0 * t).cos()
         } else {
             left
@@ -37,7 +39,7 @@ fn signal(mode: Mode, seconds: f64, stereo: bool) -> Vec<u8> {
                     } else {
                         75_000.0 * mpx
                     })
-                / RATE)
+                / rate)
             .rem_euclid(TAU);
         let amplitude = if mode == Mode::Am {
             0.5 * (1.0 + left)
@@ -102,6 +104,32 @@ fn fm_stereo_separates_channels_and_missing_pilot_is_mono() {
         mono.chunks_exact(2)
             .all(|channels| (channels[0] - channels[1]).abs() < 1e-6)
     );
+}
+
+#[test]
+fn fallback_wfm_uses_eighth_rate_without_losing_stereo_or_audio_time() {
+    let mut cfg = config(Mode::Wfm);
+    cfg.sample_rate = 2_048_000.0;
+    let input = signal_at_rate(Mode::Wfm, 0.55, true, cfg.sample_rate as f64);
+    let mut automatic = Receiver::new(cfg).unwrap();
+    let audio = automatic.process(&input).unwrap();
+    assert!(automatic.stereo_locked());
+    assert!((audio.len() as i64 - 52_800).abs() <= 4);
+    let left = tone(&audio, 0, 1000.0);
+    let right = tone(&audio, 1, 2200.0);
+    assert!(left > 0.15 && right > 0.1, "L {left}, R {right}");
+    assert!(tone(&audio, 1, 1000.0) < left * 0.15);
+    assert!(tone(&audio, 0, 2200.0) < right * 0.15);
+
+    cfg.options.decimation = 8;
+    let mut explicit = Receiver::new(cfg).unwrap();
+    let chunked: Vec<_> = input
+        .chunks(65_536)
+        .flat_map(|chunk| explicit.process(chunk).unwrap())
+        .collect();
+    assert_eq!(audio, chunked);
+    cfg.options.decimation = 16;
+    assert!(Receiver::new(cfg).is_err());
 }
 
 #[test]

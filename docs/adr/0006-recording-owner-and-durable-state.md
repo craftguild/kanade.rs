@@ -5,9 +5,9 @@
 
 ## Context
 
-Manual and scheduled recordings must belong to the USB/source owner, including when a remote UI is disconnected.
-The recording requirement explicitly prioritizes saving the selected program over incompatible listening.
-Files can rotate, fail during finalization or deletion, and outlive schedules and browser tabs, so transient receiver state is insufficient to describe their outcome.
+Manual and scheduled recordings need to survive browser disconnects.
+Recording reservations require stable RF settings.
+Rotated files and interrupted finalization or deletion require durable output state.
 
 ## Decision
 
@@ -30,7 +30,7 @@ Use transactional states around filesystem publication/deletion so interrupted e
 
 ## Alternatives
 
-Browser-owned recording would make schedules depend on tab lifetime and fail the remote-owner requirement.
+Browser-owned recording would make schedules depend on tab lifetime.
 Giving listeners priority could silently invalidate the purpose of an unattended recording.
 A single file field per run would not represent rotation or independently incomplete segments.
 Process logs alone would not provide durable outcomes or atomic lifecycle history.

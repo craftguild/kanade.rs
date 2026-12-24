@@ -26,12 +26,11 @@ Physical acceptance requires explicit KANADE_HARDWARE=1 opt-in.
 Run make check and relevant acceptance after implementation changes.
 Do not stage, commit, push or publish without a separate request.
 
-## Documentation and private history
+## Documentation
 
 Keep public guides and design documents in concise English and describe current behavior.
 Preserve significant design decisions in numbered docs/adr records with context, rationale, alternatives, consequences, status and supersession links.
-Use the recorded date for retrospective ADRs rather than inventing the original decision date; avoid ADRs for routine UI changes or trial runs.
+Date ADRs when recorded and use them for significant technical decisions.
 Preserve DSP method citations and distinguish published equations from local adaptations.
-Maintainers use bd for private task tracking, measurements, listening trials and experiment history; use bd prime for the local workflow when that workspace is available.
-Beads data, local tool integrations, raw conversations, captures, comparison audio and dated verification snapshots are excluded from the public source tree.
-Do not copy private task records or local machine paths into public documentation.
+Use `bd prime` for private task tracking when a Beads workspace is available.
+Keep local tool files, task records and reception data outside the public source tree.

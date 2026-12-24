@@ -31,7 +31,7 @@ impl Default for Rf {
     fn default() -> Self {
         Self {
             center_hz: 80_500_000,
-            sample_rate_hz: 2_000_000,
+            sample_rate_hz: 2_048_000,
             gain_db: None,
             ppm: 0,
         }

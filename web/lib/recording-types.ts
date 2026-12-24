@@ -1,4 +1,4 @@
-import type { Settings, Rf } from "./types";
+import { supportsStereo, type Settings, type Rf } from "./types";
 import {
   RecordingFormat,
   type RecordingEncodingInput,
@@ -159,7 +159,7 @@ export function recordingRequest(
       emphasis,
       squelch,
       squelchMode,
-      audioMode: mode === "wfm" ? audioMode : "mono",
+      audioMode: supportsStereo(mode) ? audioMode : "mono",
       noiseReduction,
       highPass,
       lowPass,

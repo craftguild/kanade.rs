@@ -34,6 +34,16 @@ metafile = "web/evidence/metafile.json"
 directory = "web/out"
 command = ["npm", "--prefix", "web", "run", "build"]
 
+[[artifacts]]
+id = "nr-eval"
+command = "kanade-nr-eval"
+project = "kanade"
+kind = "rust"
+manifest = "Cargo.toml"
+lockfile = "Cargo.lock"
+package = "kanade-nr-eval"
+inputs = ["assets/banner.txt"]
+
 [[releases]]
 id = "kanade"
 initial_version = "0.1.0"
@@ -44,7 +54,7 @@ paths = ["Cargo.toml", "Cargo.lock", "crates", "graphql", "generated/radio", "we
 manifest = "Cargo.toml"
 lockfile = "Cargo.lock"
 workspace = true
-packages = ["kanade", "kanade-protocol", "kanade-dsp", "kanade-wasm", "kanade-server", "kanade-recording", "kanade-contract-tools"]
+packages = ["kanade", "kanade-protocol", "kanade-dsp", "kanade-wasm", "kanade-server", "kanade-recording", "kanade-contract-tools", "kanade-nr-eval"]
 [[releases.npm]]
 manifest = "web/package.json"
 lockfile = "web/package-lock.json"
@@ -78,7 +88,7 @@ reproduce = ["node", "web/scripts/recording-codegen.mjs", "reproduce", "{output}
 [[operations]]
 name = "check"
 artifact = "kanade"
-build = ["kanade"]
+build = ["kanade", "nr-eval"]
 [[operations.hooks]]
 id = "contract-ownership"
 stage = "prepare"
@@ -191,3 +201,9 @@ id = "browsers"
 phase = "acceptance"
 purpose = "Exercise Chigiri, raw IQ, Wasm and Web Audio in Chromium, Firefox and WebKit"
 argv = ["npm", "--prefix", "web", "run", "test:e2e"]
+
+[[commands]]
+id = "nr-eval-binary"
+phase = "acceptance"
+purpose = "Exercise the evaluator executable, dedicated SBOM and WAV/FLAC-to-SigMF comparisons"
+argv = ["cargo", "test", "--locked", "--release", "-p", "kanade-nr-eval", "--test", "cli_artifact"]

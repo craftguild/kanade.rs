@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import {
   recordingApi as api,
   recordingConfiguration as configuration,
@@ -10,6 +11,84 @@ test.skip(
   process.env.KANADE_HARDWARE === "1",
   "Uses the isolated synthetic recording server",
 );
+test("only new recording failures raise an alert", async ({
+  page,
+  request,
+}) => {
+  test.skip(
+    test.info().project.name !== "chromium",
+    "Exercises the recording status subscription once",
+  );
+  const { devices } = await api(request, "{devices{id name serial}}");
+  const stalled = { id: "test-stall", name: "Stalled I/Q", serial: "STALL" };
+  const config = configuration("", "").request;
+  const runs: string[] = [];
+  const start = async (deviceId: string) => {
+    const { startRecording } = await api(
+      request,
+      "mutation($c:RecordingRequestInput!,$id:String!){startRecording(configuration:$c,requestId:$id){id}}",
+      {
+        id: randomUUID(),
+        c: {
+          ...config,
+          deviceId,
+          encoding: { ...config.encoding, format: "IQ" },
+        },
+      },
+    );
+    runs.push(startRecording.id);
+    return startRecording.id as string;
+  };
+  const lastFailure = async () =>
+    (await api(request, "{recordingStatus{lastFailure{id error}}}"))
+      .recordingStatus.lastFailure;
+  try {
+    const inventory = await request.post("/_test/devices", {
+      data: [...devices, stalled],
+    });
+    expect(inventory.ok()).toBe(true);
+    const past = await start(stalled.id);
+    await expect
+      .poll(async () => (await lastFailure())?.id, { timeout: 8_000 })
+      .toBe(past);
+    const healthy = await start("test-iq");
+    const activity = page.getByTestId("recording-activity");
+    const alert = page.getByRole("main").getByRole("alert");
+    await page.goto("/");
+    await expect(activity).toHaveAttribute("data-recording", "true");
+    await expect(alert).toHaveCount(0);
+
+    await page.reload();
+    await expect(activity).toHaveAttribute("data-recording", "true");
+    await expect(alert).toHaveCount(0);
+
+    const recent = await start(stalled.id);
+    await expect
+      .poll(async () => (await lastFailure())?.id, { timeout: 8_000 })
+      .toBe(recent);
+    await expect(alert).toHaveText((await lastFailure()).error);
+
+    await alert.getByRole("button", { name: "Dismiss error" }).click();
+    await api(request, "mutation($id:String!){stopRecording(id:$id)}", {
+      id: healthy,
+    });
+    await expect(activity).toHaveAttribute("data-recording", "false");
+    await expect(alert).toHaveCount(0);
+  } finally {
+    for (const id of runs)
+      await api(request, "mutation($id:String!){stopRecording(id:$id)}", { id });
+    await request.post("/_test/devices", { data: devices });
+    const { recordings } = await api(
+      request,
+      "{recordings(page:0){items{id runId}}}",
+    );
+    for (const file of recordings.items)
+      if (runs.includes(file.runId))
+        await api(request, "mutation($id:String!){deleteRecording(id:$id)}", {
+          id: file.id,
+        });
+  }
+});
 test("Listen and Rec coexist, stop independently and recording survives navigation and reload", async ({
   page,
   request,

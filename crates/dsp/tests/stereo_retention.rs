@@ -13,11 +13,11 @@ fn weak_independent_stereo_survives_without_crediting_noise_as_program() {
             let offset = 180_000.0;
             let clean = iq(&program, rate, offset, 0.0);
             let noisy = iq(&program, rate, offset, 0.08);
-            let reference = decode(&clean, rate, offset, false).unwrap();
-            let plain = decode(&noisy, rate, offset, false).unwrap();
-            let filtered = decode(&noisy, rate, offset, true).unwrap();
+            let (reference, _) = decode(&clean, rate, offset, false).unwrap();
+            let (plain, _) = decode(&noisy, rate, offset, false).unwrap();
+            let (filtered, delay) = decode(&noisy, rate, offset, true).unwrap();
             let before = measure(&reference, &plain, 0.0, program.has_mid);
-            let after = measure(&reference, &filtered, delay(rate), program.has_mid);
+            let after = measure(&reference, &filtered, delay, program.has_mid);
             let retention = after.side / before.side;
             let quality = after.side_signal_residual_db - before.side_signal_residual_db;
             eprintln!(

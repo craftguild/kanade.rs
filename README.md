@@ -6,15 +6,15 @@
   </a>
 </p>
 
-kanade.rs is an SDR receiver with a browser interface, Rust/Wasm signal processing and a single native executable.
+kanade.rs is a browser-based software-defined radio receiver with Rust DSP.
 Listen through a USB receiver, inspect its spectrum and waterfall, or record audio and raw I/Q with the native server.
-Standalone Web SDR connects Chrome directly to your USB receiver and runs signal processing in Rust/Wasm.
+Standalone Web SDR runs the same DSP in Wasm and connects to the receiver through WebUSB.
 
 Native releases include macOS arm64 and Linux x86_64 executables with embedded assets, SBOMs and checksums.
 
 ![kanade.rs showing receiver controls, L/R levels, spectrum and waterfall.](docs/images/receiver.png)
 
-The interface receiving a synthetic FM stereo test signal; this is a presentation example, not a live broadcast.
+Reception of a synthetic FM stereo signal.
 
 ## Quick start
 
@@ -22,8 +22,7 @@ Open [Web SDR](https://sdr.x-apps.io) in Chrome to try standalone reception with
 Connect a supported RTL2832U receiver and an antenna, close other applications using the receiver, then press Listen and choose it in Chrome's USB dialog.
 Enter a locally receivable frequency in Hz and select the matching demodulation mode.
 You should see the spectrum and waterfall update; adjust Volume to listen and press Stop to release USB.
-This uses your own USB receiver; the site does not supply a remote receiver or simulated signal.
-Standalone has no recording or scheduling; see [standalone reception](docs/guides/standalone.md) for supported hardware and browser permissions.
+See [standalone reception](docs/guides/standalone.md) for supported hardware and browser permissions.
 
 For server-backed listening or recording, install the latest native release and start it:
 
@@ -33,12 +32,11 @@ curl -fsSL https://raw.githubusercontent.com/craftguild/kanade.rs/main/scripts/i
 ```
 
 The installer selects the host's release and verifies its SHA-256 checksum before installing to `~/.local/bin`.
-Add that directory to PATH to use `kanade` directly, or pass `--bindir /absolute/path` to the downloaded installer for another destination.
+Add that directory to PATH to use `kanade` directly.
+Use the installer's `--bindir PATH` option to choose another destination.
 Open http://localhost:8080, select the USB receiver, enter a locally receivable frequency in Hz and press Listen.
 Choose the matching demodulation mode; you should see the spectrum and waterfall update.
 Adjust Volume to listen and press Stop to release the receiver.
-Volume starts at 65%.
-The executable embeds the UI, Workers, Wasm and SBOM; Node.js, Cargo and the source checkout are not needed at runtime.
 
 ## System requirements
 
@@ -47,8 +45,8 @@ The executable embeds the UI, Workers, Wasm and SBOM; Node.js, Cargo and the sou
 - An antenna appropriate for the selected band, with other applications releasing the USB interface.
 - A backend-supported HF receiver or upconverter for medium wave and shortwave; standalone currently covers 28.8–1766 MHz.
 
+The native executable embeds the UI, Workers, Wasm and SBOM, and runs without Node.js or Cargo.
 The native bridge works with Safari and Firefox without WebUSB.
-See [qualification limits](docs/design/verification.md#remaining-qualification) before relying on a receiver or host combination.
 
 ## Build requirements
 
@@ -91,7 +89,8 @@ Network transport has no authentication or encryption; use a trusted network or 
 
 Enter a frequency in integer Hz, adjust individual digits, use the ±100 kHz buttons or click the spectrum to tune.
 Choose NFM, WFM, AM, DSB, USB, LSB, CW or raw I/Q monitoring independently of frequency.
-WFM supports Auto, Mono and synchronized Force Stereo output with 50/75 µs de-emphasis.
+WFM and AM support Auto, Mono and Force Stereo for synchronized stereo signals, using pilot-tone FM and C-QUAM respectively.
+WFM also supports 50/75 µs de-emphasis.
 Preferences are saved locally; reloading does not start reception.
 All UI modes support installation and offline assets after a complete first online download; verified updates activate after existing application windows close.
 See [offline assets and updates](docs/guides/offline.md) for reception requirements and the PC hard-reload path.
@@ -99,31 +98,52 @@ Multiple server-backed listeners share one capture window and tune independently
 See [listening controls](docs/guides/listening.md) for gain, filtering, noise reduction and reception diagnostics.
 
 Use Rec for WAV, FLAC, MP3 or raw I/Q recording, Schedules for recurring reservations, and Recordings for downloads and deletion.
-I/Q captures retain the full receiver band and reception metadata in a SigMF archive for later DSP comparisons.
+I/Q captures store the acquired RF band and reception metadata in a SigMF archive.
 Recording state defaults to `~/.config/kanade.rs`; recorded files default to `~/kanade.rs`.
 Override these with `--config-dir PATH` and `--recordings-dir PATH` on the recording owner (`serve` or `ui --loopback`).
 See [recording](docs/guides/recording.md) for calendar rules, priorities and recovery.
 
-The [documentation index](docs/README.md) links the guides, design decisions and repeatable verification procedures.
-The [GraphQL schema](graphql/schema.graphql), [architecture](docs/design/architecture.md) and [DSP methods and sources](docs/design/dsp.md) describe the control, binary I/Q and signal-processing contracts.
+See the [documentation index](docs/README.md) for receiver and development guides.
+
+## Noise reduction
+
+![Receiver pipeline from I/Q to PCM, showing WFM stereo restoration, C-QUAM difference processing, shared main-audio NR and the Raw bypass.](docs/images/nr-pipeline.png)
+
+All demodulators share main-audio noise reduction (NR) after filtering and resampling.
+WFM stereo also processes the difference signal in the FM multiplex and restores it at the audio rate.
+C-QUAM processes the difference signal before the stereo matrix.
+Raw I/Q and NR Off bypass all NR stages.
+
+[Editable Draw.io diagram](docs/images/nr-pipeline.drawio) · [Pipeline details](docs/design/nr-pipeline.md) · [Patent source](docs/ip/patents.md)
+
+### Reference measurements
+
+`kanade-nr-eval` compares NR on and off against a clean decode of the same synthetic stereo signal.
+Higher SDR means lower error against the reference, including noise and distortion.
+D/M is the ratio of the measured gains for the wanted difference and main signals.
+
+| Synthetic input | Main SDR change | Difference SDR change | D/M change |
+| --- | ---: | ---: | ---: |
+| WFM, 25 dB RF S/N | +2.61 dB | +1.52 dB | −0.03 dB |
+| WFM, 20 dB RF S/N with a Doppler-shifted echo | +1.55 dB | +1.19 dB | −0.32 dB |
+| C-QUAM, 20 dB RF S/N | +2.24 dB | +1.72 dB | −0.04 dB |
+
+Build the evaluator with `make build ARTIFACT=nr-eval`.
+See the [reference signal and test conditions](docs/guides/nr-evaluation.md#reference-benchmark) to reproduce these cases.
 
 ## Known limitations
 
 - Scanning, direct sampling controls, Bias T and RTL AGC are not implemented.
-- Standalone has no manual/scheduled recording, shared native capture or HF qualification.
+- Standalone has no manual/scheduled recording or shared native capture; its tuner range is 28.8–1766 MHz.
 - Recording requires the owner to stay running and awake; indefinite reservations are checked on a rolling two-year window.
 - Multiple server-backed UIs share one capture window and cannot receive arbitrarily separated stations at once.
 - Signal readings are relative dBFS, not calibrated dBm; application counters cannot detect loss inside an RTL2832U.
-- Noise reduction can attenuate weak detail; live listening quality, physical hotplug, Blog V4/HF and complete Linux acceptance remain subject to [qualification](docs/design/verification.md#remaining-qualification).
+- [Noise reduction](docs/design/dsp.md) can attenuate weak wanted audio.
 - Transient receiver state and its bounded history are lost when the session ends.
 
 ## Community
 
 See [Contributing](CONTRIBUTING.md) for build checks, useful bug-report details and contribution scope.
-
-## Security
-
-A private vulnerability-reporting channel has not been configured.
 
 ## License
 

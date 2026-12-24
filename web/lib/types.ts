@@ -1,6 +1,9 @@
 import type { MessageKey } from "./i18n/en";
 export type Mode = "nfm" | "wfm" | "am" | "dsb" | "usb" | "cw" | "lsb" | "raw";
 export const audioModes = ["auto", "mono", "force-stereo"] as const;
+export function supportsStereo(mode: Mode): boolean {
+  return mode === "wfm" || mode === "am";
+}
 export type AudioMode = (typeof audioModes)[number];
 export const audioModeLabels: Record<AudioMode, MessageKey> = {
   auto: "audioModeAuto",
@@ -130,7 +133,7 @@ export const defaultSettings: Settings = {
 };
 export const defaultRf: Rf = {
   centerHz: 80500e3,
-  sampleRateHz: 2000e3,
+  sampleRateHz: 2048e3,
   gainDb: null,
   ppm: 0,
 };

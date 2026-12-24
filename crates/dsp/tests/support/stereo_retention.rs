@@ -110,7 +110,7 @@ pub fn iq(program: &Program, rate: f64, offset: f64, noise: f64) -> Vec<u8> {
         let t = n as f64 / rate;
         let mid = interpolate(&program.mid, t * GRID);
         let side = interpolate(&program.side, t * GRID);
-        let mpx = mid + side * (TAU * 38_000.0 * t).cos() + 0.1 * (TAU * 19_000.0 * t).cos();
+        let mpx = mid - side * (TAU * 38_000.0 * t).sin() + 0.1 * (TAU * 19_000.0 * t).cos();
         phase = (phase + TAU * (offset + 75_000.0 * mpx) / rate).rem_euclid(TAU);
         for carrier in [phase.cos(), phase.sin()] {
             output.push(
@@ -122,7 +122,7 @@ pub fn iq(program: &Program, rate: f64, offset: f64, noise: f64) -> Vec<u8> {
     }
     output
 }
-pub fn decode(input: &[u8], rate: f64, offset: f64, reduce: bool) -> Result<Vec<[f32; 2]>> {
+pub fn decode(input: &[u8], rate: f64, offset: f64, reduce: bool) -> Result<(Vec<[f32; 2]>, f64)> {
     let mut receiver = Receiver::new(Config {
         sample_rate: rate as f32,
         audio_rate: AUDIO as f32,
@@ -141,14 +141,8 @@ pub fn decode(input: &[u8], rate: f64, offset: f64, reduce: bool) -> Result<Vec<
     if !receiver.stereo_locked() {
         return Err("Pilot did not lock for audit vector".into());
     }
-    Ok(pcm.chunks_exact(2).map(|p| [p[0], p[1]]).collect())
-}
-pub fn delay(rate: f64) -> f64 {
-    let mut intermediate = rate;
-    while intermediate / 2.0 >= 256_000.0 {
-        intermediate /= 2.0;
-    }
-    4096.0 * AUDIO / intermediate
+    let delay = receiver.nr_status().delay_seconds * AUDIO;
+    Ok((pcm.chunks_exact(2).map(|p| [p[0], p[1]]).collect(), delay))
 }
 fn sample(input: &[[f32; 2]], position: f64) -> [f64; 2] {
     let center = position.floor() as isize;

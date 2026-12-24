@@ -11,3 +11,11 @@ num-complex.workspace = true
 rustfft = "6"
 thiserror.workspace = true
 serde.workspace = true
+nr-core = { path = "../nr-core" }
+nr-spectral = { path = "../nr-spectral" }
+nr-fm-physics = { path = "../nr-fm-physics" }
+nr-spp = { path = "../nr-spp" }
+nr-log-mmse = { path = "../nr-log-mmse" }
+nr-cross-spectrum = { path = "../nr-cross-spectrum" }
+nr-impulse = { path = "../nr-impulse" }
+us6738610b1 = { path = "../us6738610b1" }

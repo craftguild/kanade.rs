@@ -32,7 +32,7 @@ fn fm_iq(pilot: f64) -> Vec<u8> {
         let mid = 0.1 * (TAU * 1000.0 * t).sin();
         let side = 0.04 * (TAU * 7000.0 * t).sin() + 0.03 * (TAU * 11000.0 * t).sin();
         let mpx =
-            mid + side * (TAU * 38000.0 * t + 0.6).cos() + pilot * (TAU * 19000.0 * t + 0.3).cos();
+            mid - side * (TAU * 38000.0 * t + 0.6).sin() + pilot * (TAU * 19000.0 * t + 0.3).cos();
         phase = (phase + TAU * (180000.0 + 75000.0 * mpx) / RATE).rem_euclid(TAU);
         iq.extend([
             (127.5 + 51.0 * phase.cos()).round() as u8,
@@ -66,7 +66,7 @@ fn mono_output_keeps_the_same_raw_pilot_and_sideband_observations() {
         for audio_mode in [AudioMode::Auto, AudioMode::Mono, AudioMode::ForceStereo] {
             let mut receiver = Receiver::new(config(Mode::Wfm, audio_mode, reduce)).unwrap();
             let pcm = receiver.process(&iq).unwrap();
-            let observed = receiver.signal_observations();
+            let mut observed = receiver.signal_observations();
             let pilot = observed.pilot.unwrap();
             assert!(pilot.locked && pilot.confidence > 0.8);
             if reduce {
@@ -75,6 +75,8 @@ fn mono_output_keeps_the_same_raw_pilot_and_sideband_observations() {
                 assert!(bands.lower_power > 0.0 && bands.upper_power > 0.0);
                 assert!(bands.coherence_power > 0.5);
             }
+            // Audio-aligned evidence follows the selected output path's delay.
+            observed.audio = None;
             if let Some(before) = reference {
                 assert_eq!(observed, before);
             }
@@ -87,6 +89,32 @@ fn mono_output_keeps_the_same_raw_pilot_and_sideband_observations() {
             }
         }
     }
+}
+
+#[test]
+fn standard_wfm_nr_consumes_qualified_quadrature_evidence_even_for_mono_output() {
+    let mut iq = fm_iq(0.1);
+    let mut random = 0x1999_0903u32;
+    for value in &mut iq {
+        random ^= random << 13;
+        random ^= random >> 17;
+        random ^= random << 5;
+        *value = (i32::from(*value) + (random % 7) as i32 - 3).clamp(0, 255) as u8;
+    }
+    let mut receiver = Receiver::new(config(Mode::Wfm, AudioMode::Mono, true)).unwrap();
+    let pcm = receiver.process(&iq).unwrap();
+    assert!(pcm.chunks_exact(2).all(|pair| pair[0] == pair[1]));
+    let evidence = receiver.signal_observations();
+    assert_eq!(
+        evidence.quadrature.unwrap().status,
+        kanade_dsp::QuadratureStatus::Usable
+    );
+    assert!(evidence.noise_model.unwrap().quadrature_applied);
+    let context = evidence.audio.unwrap();
+    assert_eq!(context.audio_rate, AUDIO as f32);
+    assert_eq!(context.source.rate, 256_000.0);
+    assert!(context.noise.unwrap().matches(context.source));
+    assert!(context.source.end_sample < RATE as u64 / 4);
 }
 
 #[test]
@@ -156,7 +184,12 @@ fn am_uses_rf_observations_without_a_fabricated_fm_pilot_and_resets_them() {
         assert_eq!(bands.domain, SidebandDomain::RfBaseband);
         assert!(bands.coherence_power > 0.9 && bands.upper_power > 0.0 && bands.lower_power > 0.0);
         assert!(pcm.iter().all(|s| s.is_finite()));
-        assert!(pcm.chunks_exact(2).all(|p| p[0] == p[1]));
+        if audio_mode != AudioMode::ForceStereo {
+            assert!(pcm.chunks_exact(2).all(|p| p[0] == p[1]));
+        } else {
+            assert!(receiver.am_stereo_observation().unwrap().carrier_locked);
+            assert!(!receiver.am_stereo_observation().unwrap().locked);
+        }
         receiver.configure(config).unwrap();
         assert_eq!(
             receiver.signal_observations(),

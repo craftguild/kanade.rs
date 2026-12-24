@@ -137,3 +137,91 @@ test("raw browser I/Q preserves Rust/Wasm generation isolation", async ({
   expect(result.accepted).toBeGreaterThan(0);
   expect(result.gapResets).toBeGreaterThan(result.generationResets);
 });
+
+for (const nr of [false, true]) {
+  test(`C-QUAM I/Q uses shared Wasm stereo recovery with NR ${nr} and loses stale lock on a generation change`, async ({
+    page,
+  }) => {
+    test.skip(
+      test.info().project.name !== "chromium",
+      "Shared Wasm boundary exercised once",
+    );
+    await page.goto("/");
+    await page.route("**/_test/kanade_wasm.js", (route) =>
+      route.fulfill({
+        path: resolve("generated/wasm/kanade_wasm.js"),
+        contentType: "text/javascript",
+      }),
+    );
+    const result = await page.evaluate(async (nr) => {
+      const modulePath = "/_test/kanade_wasm.js";
+      const { BrowserReceiver, default: init } = await import(modulePath);
+      await init({ module_or_path: "/runtime/kanade_wasm_bg.wasm" });
+      const receiver = new BrowserReceiver(48000);
+      receiver.configure(
+        "am",
+        1000000,
+        9000,
+        0,
+        -120,
+        JSON.stringify({
+          iqCorrection: false,
+          noiseReduction: nr,
+          squelchMode: "off",
+          audioMode: "auto",
+        }),
+      );
+      receiver.expect_generation(2);
+      const rate = 1024000,
+        tau = 2 * Math.PI;
+      let sequence = 0n;
+      const states: boolean[] = [];
+      let tail: number[] = [];
+      for (let second = 0; second < 3; second++) {
+        tail = [];
+        for (let first = 0; first < rate; first += 4096) {
+          const count = Math.min(4096, rate - first),
+            iq = new Uint8Array(count * 2);
+          for (let n = 0; n < count; n++) {
+            const t = second + (first + n) / rate;
+            const l = 0.6 * Math.sin(tau * 1000 * t),
+              r = 0.6 * Math.sin(tau * 1700 * t);
+            const envelope = 1 + (l + r) / 2;
+            const q =
+              (l - r) / 2 + (second === 1 ? 0 : 0.05) * Math.sin(tau * 25 * t);
+            const phase = Math.atan2(q, envelope) + 0.7;
+            iq[n * 2] = Math.round(
+              127.5 + 127.5 * 0.3 * envelope * Math.cos(phase),
+            );
+            iq[n * 2 + 1] = Math.round(
+              127.5 + 127.5 * 0.3 * envelope * Math.sin(phase),
+            );
+          }
+          tail.push(...receiver.process_iq(iq, rate, 1000000, 2, sequence++));
+        }
+        states.push(receiver.stereo_locked());
+      }
+      const tone = (channel: number, hz: number) => {
+        let re = 0,
+          im = 0;
+        for (let n = 24000; n < tail.length / 2; n++) {
+          re += tail[n * 2 + channel] * Math.cos((tau * hz * n) / 48000);
+          im += tail[n * 2 + channel] * Math.sin((tau * hz * n) / 48000);
+        }
+        return Math.hypot(re, im);
+      };
+      const separation = [
+        20 * Math.log10(tone(0, 1000) / tone(0, 1700)),
+        20 * Math.log10(tone(1, 1700) / tone(1, 1000)),
+      ];
+      receiver.expect_generation(3);
+      receiver.process_iq(new Uint8Array(8192).fill(128), rate, 1000000, 3, 0n);
+      const reset = !receiver.stereo_locked();
+      receiver.free();
+      return { states, separation, reset, finite: tail.every(Number.isFinite) };
+    }, nr);
+    expect(result.states).toEqual([true, false, true]);
+    expect(result.separation.every((db) => db >= 20)).toBe(true);
+    expect(result.finite && result.reset).toBe(true);
+  });
+}

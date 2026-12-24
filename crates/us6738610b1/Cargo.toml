@@ -1,0 +1,17 @@
+[package]
+name = "us6738610b1"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+nr-core = { path = "../nr-core" }
+num-complex.workspace = true
+
+[package.metadata.patent]
+publication = "US6738610B1"
+source = "https://patents.google.com/patent/US6738610B1/en"
+google-patents-status = "Expired - Fee Related"

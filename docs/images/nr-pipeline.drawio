@@ -1,0 +1,246 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="nr-pipeline" name="Receiver NR pipeline">
+    <mxGraphModel dx="1040" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="760" pageHeight="850" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="iq" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="218" y="13" width="324" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="iq-title" value="I/Q samples" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="iq">
+          <mxGeometry x="0" y="9.0" width="324" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="front" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="208" y="77" width="344" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="front-title" value="Channel selection" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="front">
+          <mxGeometry x="0" y="8" width="344" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="front-line-0" value="Mix, decimate and filter" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="front">
+          <mxGeometry x="0" y="36" width="344" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#edf5ff;strokeColor=#6d96ce;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="15" y="177" width="192" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-title" value="WFM" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#153e78;fontStyle=1;spacing=0;" vertex="1" parent="wfm">
+          <mxGeometry x="0" y="12" width="192" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-line-0" value="FM to MPX" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="wfm">
+          <mxGeometry x="0" y="40" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-line-1" value="Pilot and noise estimate" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="wfm">
+          <mxGeometry x="0" y="65" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-line-2" value="MPX difference NR" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="wfm">
+          <mxGeometry x="0" y="90" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-line-3" value="Stereo decode" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="wfm">
+          <mxGeometry x="0" y="115" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="am" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#edf5ff;strokeColor=#6d96ce;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="222" y="177" width="192" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="am-title" value="AM / C-QUAM" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#153e78;fontStyle=1;spacing=0;" vertex="1" parent="am">
+          <mxGeometry x="0" y="12" width="192" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="am-line-0" value="Impulse blanker" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="am">
+          <mxGeometry x="0" y="40" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="am-line-1" value="Envelope / C-QUAM" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="am">
+          <mxGeometry x="0" y="65" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="am-line-2" value="Baseband difference NR" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="am">
+          <mxGeometry x="0" y="90" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="am-line-3" value="Stereo matrix" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="am">
+          <mxGeometry x="0" y="115" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="mono" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="429" y="177" width="192" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="mono-title" value="Other audio modes" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=18;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="mono">
+          <mxGeometry x="0" y="12" width="192" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="mono-line-0" value="NFM · DSB · SSB · CW" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="mono">
+          <mxGeometry x="0" y="40" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="mono-line-1" value="Impulse blanker" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="mono">
+          <mxGeometry x="0" y="65" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="mono-line-2" value="for non-FM modes" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="mono">
+          <mxGeometry x="0" y="90" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="mono-line-3" value="Mono demodulation" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="mono">
+          <mxGeometry x="0" y="115" width="192" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="raw" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="636" y="177" width="109" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="raw-title" value="Raw" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="raw">
+          <mxGeometry x="0" y="12" width="109" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="raw-line-0" value="I → left" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="raw">
+          <mxGeometry x="0" y="40" width="109" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="raw-line-1" value="Q → right" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="raw">
+          <mxGeometry x="0" y="65" width="109" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="filters" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="381" width="370" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="filters-title" value="Audio filtering and resampling" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=19;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="filters">
+          <mxGeometry x="0" y="8" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="filters-line-0" value="FM de-emphasis when enabled" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="filters">
+          <mxGeometry x="0" y="36" width="370" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="restore" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#edf5ff;strokeColor=#6d96ce;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="478" width="235" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="restore-title" value="WFM stereo" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#153e78;fontStyle=1;spacing=0;" vertex="1" parent="restore">
+          <mxGeometry x="0" y="8" width="235" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="restore-line-0" value="Restore the audio difference" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="restore">
+          <mxGeometry x="0" y="36" width="235" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#e9f6f1;strokeColor=#4d9381;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="575" width="370" height="81" as="geometry" />
+        </mxCell>
+        <mxCell id="main-title" value="Common main-audio NR" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#145244;fontStyle=1;spacing=0;" vertex="1" parent="main">
+          <mxGeometry x="0" y="8" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="main-line-0" value="Noise estimation → Log-MMSE gain" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="main">
+          <mxGeometry x="0" y="36" width="370" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="main-line-1" value="Time-align the difference signal" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="main">
+          <mxGeometry x="0" y="58" width="370" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="condition" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="690" width="370" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="condition-title" value="Output conditioning" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="condition">
+          <mxGeometry x="0" y="8" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="condition-line-0" value="AGC where enabled · squelch · clipping" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="condition">
+          <mxGeometry x="0" y="36" width="370" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="pcm" value="" style="rounded=1;absoluteArcSize=1;arcSize=14;html=0;fillColor=#f4f7fb;strokeColor=#95a5be;strokeWidth=1.5;container=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="195" y="777" width="370" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="pcm-title" value="PCM output" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=20;fontColor=#16243b;fontStyle=1;spacing=0;" vertex="1" parent="pcm">
+          <mxGeometry x="0" y="8" width="370" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="pcm-line-0" value="Browser playback · native recording" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontSize=16;fontColor=#243853;fontStyle=0;spacing=0;" vertex="1" parent="pcm">
+          <mxGeometry x="0" y="36" width="370" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="iq-front" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="iq" target="front">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="front-wfm" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="front" target="wfm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="157" />
+              <mxPoint x="111" y="157" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wfm-filters" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="wfm" target="filters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="111" y="357" />
+              <mxPoint x="380" y="357" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="front-am" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="front" target="am">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="157" />
+              <mxPoint x="318" y="157" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="am-filters" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="am" target="filters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="318" y="357" />
+              <mxPoint x="380" y="357" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="front-mono" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="front" target="mono">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="157" />
+              <mxPoint x="525" y="157" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mono-filters" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="mono" target="filters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="525" y="357" />
+              <mxPoint x="380" y="357" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="front-raw" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="front" target="raw">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="157" />
+              <mxPoint x="690.5" y="157" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="raw-filters" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="raw" target="filters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690.5" y="357" />
+              <mxPoint x="380" y="357" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="filters-restore" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.31756756756756754;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="filters" target="restore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="restore-main" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.31756756756756754;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="restore" target="main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="filters-main" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.82;exitY=1;exitDx=0;exitDy=0;entryX=0.82;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="filters" target="main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="main-condition" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="main" target="condition">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="condition-pcm" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="condition" target="pcm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wfm-prior" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#2b659c;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=0.3020833333333333;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.38271604938271603;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="wfm" target="main">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="73" y="351" />
+              <mxPoint x="73" y="606" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="bypass" style="edgeStyle=segmentEdgeStyle;rounded=1;orthogonalLoop=1;html=0;strokeColor=#445773;strokeWidth=1.75;endArrow=block;endFill=1;endSize=6;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=0;dashPattern=5 4;" edge="1" parent="1" source="filters" target="condition">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="660" y="413" />
+              <mxPoint x="660" y="722" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="other-audio-label" value="Other audio" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=16;fontColor=#344864;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="441" y="491" width="115" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="prior-label" value="WFM noise prior" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=16;fontColor=#214e7e;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="12" y="488" width="122" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="bypass-label" value="Raw or NR off" style="text;html=0;align=center;verticalAlign=middle;whiteSpace=nowrap;strokeColor=none;fillColor=#ffffff;fontFamily=Arial;fontSize=16;fontColor=#344864;fontStyle=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="596" y="487" width="128" height="39" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -44,7 +44,7 @@ fn main() -> Result<()> {
                     continue;
                 }
                 let clean = iq(program, rate, offset, 0.0);
-                let reference = decode(&clean, rate, offset, false)?;
+                let (reference, _) = decode(&clean, rate, offset, false)?;
                 for noise in [0.0, 0.08, 0.18] {
                     let noisy = if noise == 0.0 {
                         &clean
@@ -54,11 +54,11 @@ fn main() -> Result<()> {
                     let off = if noise == 0.0 {
                         reference.clone()
                     } else {
-                        decode(noisy, rate, offset, false)?
+                        decode(noisy, rate, offset, false)?.0
                     };
-                    let on = decode(noisy, rate, offset, true)?;
+                    let (on, delay) = decode(noisy, rate, offset, true)?;
                     let plain = measure(&reference, &off, 0.0, program.has_mid);
-                    let reduced = measure(&reference, &on, delay(rate), program.has_mid);
+                    let reduced = measure(&reference, &on, delay, program.has_mid);
                     let side = reduced.side / plain.side;
                     let mid = reduced.mid.zip(plain.mid).map(|(a, b)| a / b);
                     let width = mid.map(|m| side / m);

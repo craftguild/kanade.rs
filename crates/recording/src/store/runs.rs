@@ -23,14 +23,14 @@ impl Store {
             .one(&tx)
             .await?
         {
-            if old.request != json(request)? || old.schedule_id.as_deref() != schedule.map(|s| s.0)
-            {
+            let old = run_value(old)?;
+            if old.request != *request || old.schedule_id.as_deref() != schedule.map(|s| s.0) {
                 return Err(Error(
                     "A recording request ID cannot be reused with different settings".into(),
                 ));
             }
             tx.rollback().await?;
-            return Ok((run_value(old)?, false));
+            return Ok((old, false));
         }
         let key = id();
         let model = run::ActiveModel {

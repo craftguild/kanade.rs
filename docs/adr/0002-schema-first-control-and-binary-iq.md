@@ -7,7 +7,6 @@
 
 Devices, receiver status and recording activity need live updates without refresh controls.
 Controls also cross Rust and TypeScript boundaries, including closed values such as recording format.
-The format discussion initially considered deriving GraphQL from a Rust enum; the adopted Chigiri integration instead treats GraphQL SDL as the source contract.
 High-rate raw samples have different delivery and backpressure needs from control/status objects.
 
 ## Decision
@@ -15,7 +14,7 @@ High-rate raw samples have different delivery and backpressure needs from contro
 Define controls, subscriptions, typed recording inputs and `RecordingFormat` in canonical GraphQL SDL.
 Generate Rust contracts with the pinned Chigiri producer and TypeScript types/recording SDK with GraphQL Tools and GraphQL Code Generator.
 Bind the Rust business enum exhaustively at the server boundary, keeping the recording domain independent of generated transport types.
-Retain generator ownership checks and isolated reproduction instead of hand-editing output.
+Check generator ownership and reproduce outputs from the canonical SDL in isolation.
 
 Use GraphQL for controls and bounded status only.
 Carry unsigned eight-bit I/Q on a separate versioned binary WebSocket with generation identifiers, processing acknowledgements and bounded queues.

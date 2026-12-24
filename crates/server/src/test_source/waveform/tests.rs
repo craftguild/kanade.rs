@@ -80,7 +80,11 @@ fn cached_rf_retains_known_am_and_stereo_fm_programs() {
             emphasis_us: 50.0,
             squelch_dbfs: -100.0,
             options: Options {
-                audio_mode: AudioMode::ForceStereo,
+                audio_mode: if am {
+                    AudioMode::Auto
+                } else {
+                    AudioMode::ForceStereo
+                },
                 iq_correction: false,
                 squelch_mode: SquelchMode::Off,
                 ..Options::default()

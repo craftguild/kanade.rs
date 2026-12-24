@@ -78,7 +78,7 @@ export const en = {
   openBelow: "Open below {value} dB",
   noiseReduction: "Noise reduction",
   noiseReductionHint:
-    "Reduce continuous FM hiss before stereo decoding. Other modes suppress impulsive interference.",
+    "Reduce audio noise after resampling. WFM and C-QUAM also process the stereo difference. AM, sideband and CW modes suppress impulses. Raw bypasses noise reduction.",
   highPass: "High pass",
   lowPass: "Low pass",
   audioMode: "Audio mode",

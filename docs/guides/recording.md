@@ -26,9 +26,15 @@ Press Rec in the Listen view to open format settings, including while listening.
 
 Like Listen, starting a recording requires the selected receiver to be present in live discovery. An open recording dialog disables Start recording if that receiver disappears; stopping an existing recording remains available.
 
-The red reception button and its white dot stay still during this tab's manual recording. A separate global Rec indicator beside the navigation is gray when idle and red whenever any recording is active. Its red dot stays sharp while only the surrounding shadow breathes; reduced-motion preferences disable this animation. Clicking the active indicator opens a live list of all recordings, including schedules and other frontends, with individual Stop actions. Stopping a scheduled run keeps its future reservations. There is no separate indicator beside the device picker. Stop reception, close the browser or open another UI without stopping the recording; the global list can manage runs whose initiating tab was closed. Browser volume is not applied to recorded audio. The recording process must remain running and the computer must remain awake.
+The global Rec indicator turns red while a recording is active.
+Select it to view and stop individual recordings, including schedules and recordings started by another tab.
+Stopping a scheduled run keeps its future reservations.
+You can stop reception or close the browser while recording continues on the owner.
+The recording process must remain running and the computer must stay awake.
+Browser volume affects playback only.
 
-Recording always runs on the recording owner: the upstream server with `--connect`, or the same process with `--loopback`. It receives I/Q before the browser's 200 ms pacing pool, so recording and delayed playback need not align in time. This buffer-related offset is expected; recording is not delayed to synchronize with listening. Recording priority and RF limits still apply when starting or retuning a listener during recording.
+The recording owner receives I/Q before the browser's 200 ms pacing pool, so recorded audio can be ahead of playback.
+Recording priority and RF limits apply when starting or retuning a listener during recording.
 
 Audio is 48 kHz, 16-bit, two-channel PCM for WAV and FLAC; MP3 encodes the same signal. Mono reception produces the corresponding two-channel output. FLAC offers kanade compression effort levels 0–8. MP3 supports CBR and ABR bitrates of 64, 96, 128, 160, 192, 256 or 320 kbps, and VBR quality 0–9, where lower numbers request higher quality. Defaults are WAV, FLAC effort 5, MP3 VBR quality 2 and CBR/ABR 192 kbps.
 
@@ -72,6 +78,10 @@ Recording takes priority over listening. A listener outside the recording captur
 Scheduled recording takes priority over an incompatible manual recording. The UI shows its planned cutoff. Creating or deleting a reservation updates that cutoff, and the scheduler stops the manual recording before starting the reservation.
 
 ## Managing data and failures
+
+The first recording status update establishes the baseline for failure alerts.
+The UI alerts once when a new recording failure appears.
+Dismissing the alert leaves the recorded failure in the owner's history.
 
 Schedules and Recordings use independent, server-side pages of 50 records. Table timestamps follow your browser’s language conventions in the recording server’s time zone; the interface labels remain English. In Schedules, Next shows the next validated future recording; it advances when an occurrence starts and displays a dash when none is planned. Downloads stream from the recording server and support HTTP Range requests. Downloading through a relay does not load the entire file into memory.
 

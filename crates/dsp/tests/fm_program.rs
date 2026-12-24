@@ -88,8 +88,7 @@ fn a_mono_program_stopping_does_not_leave_a_broad_noise_tail() {
         |_| 0.0,
     );
     let plain = decode(&iq, false);
-    let filtered = decode(&iq, true);
-    let delay = (4096.0 * AUDIO / 300_000.0).round() as usize;
+    let (filtered, delay) = decode_with_delay(&iq, true);
     let band_power = |pcm: &[f32], start: usize| {
         let (mut dc, mut low, mut sum) = (0.0, 0.0, 0.0);
         let alpha = |hz: f64| 1.0 - (-TAU * hz / AUDIO).exp();
@@ -145,6 +144,10 @@ fn hidden_stereo_sidebands_and_auxiliary_carriers_do_not_become_mono_noise_refer
 }
 
 fn decode(iq: &[u8], reduce: bool) -> Vec<f32> {
+    decode_with_delay(iq, reduce).0
+}
+
+fn decode_with_delay(iq: &[u8], reduce: bool) -> (Vec<f32>, usize) {
     let mut receiver = Receiver::new(Config {
         sample_rate: RATE as f32,
         audio_rate: AUDIO as f32,
@@ -162,7 +165,10 @@ fn decode(iq: &[u8], reduce: bool) -> Vec<f32> {
     .unwrap();
     let pcm = receiver.process(iq).unwrap();
     assert!(!receiver.stereo_locked(), "No pilot was transmitted");
-    pcm
+    (
+        pcm,
+        (receiver.nr_status().delay_seconds * AUDIO).round() as usize,
+    )
 }
 
 fn amplitude(pcm: &[f32], frequency: f64) -> f64 {
@@ -186,8 +192,7 @@ fn pilot_changes_keep_both_nr_paths_aligned_without_level_dips_or_added_transien
         0.1 * ((t - 0.35) / 0.01).clamp(0.0, 1.0) * ((0.75 - t) / 0.01).clamp(0.0, 1.0)
     });
     let plain = decode(&iq, false);
-    let filtered = decode(&iq, true);
-    let delay = (4096.0 * AUDIO / 300_000.0).round() as usize;
+    let (filtered, delay) = decode_with_delay(&iq, true);
     let count = 4800;
     let residual = |pcm: &[f32], start| {
         let power = pcm

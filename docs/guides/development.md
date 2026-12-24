@@ -3,8 +3,7 @@
 ## Canonical build
 
 The repository follows CraftGuild standards 0.1.0 through the fixed [engine reference](../../standards/engine.json).
-Run `make prime` for matching context and `make prime PRIME_ARGS="--topic development"` for the build/documentation contract.
-Ordinary operations retain the pin; an intentional engine update also follows its common-crate dependency guidance.
+Run `make prime PRIME_ARGS="--topic development"` for the pinned build instructions.
 
 After installing the [build requirements](../../README.md#build-requirements):
 
@@ -17,8 +16,6 @@ make build
 `make setup` acquires the fixed engine.
 `make deps` explicitly fills Cargo/npm caches and generates the TypeScript recording contract from the canonical SDL.
 `make build` prepares Wasm, exports the static Web application and embeds both in the native executable.
-Use this prepared path rather than invoking artifact Cargo builds directly.
-Normal build/check operations do not install missing tools or update dependencies.
 The native target defaults to the host; Wasm explicitly targets `wasm32-unknown-unknown`.
 A global target override is not a supported cross-build shortcut.
 
@@ -47,9 +44,9 @@ npm --prefix web run lint
 At integration, run `make check` and `make acceptance`.
 Install browser engines explicitly with `cd web && npx playwright install chromium firefox webkit` before browser acceptance.
 Linux CI supplies a PulseAudio null sink so AudioWorklet playback has an output destination.
-Headless WebKit on Linux has a longer scenario timeout; foreground refresh qualification remains separate, with the same functional assertions on both platforms.
-CI runs executable acceptance through `make acceptance ACCEPTANCE_ARGS='--gate binary'` and the existing browser entry point directly with `npm --prefix web run test:e2e -- --reporter=line` so each E2E test appears as it starts, without the engine's subprocess-output buffering.
-[Verification](../design/verification.md) explains what these checks establish and what requires a physical host or listening judgment.
+Run `make acceptance ACCEPTANCE_ARGS='--gate binary'` for executable-only acceptance.
+Run `npm --prefix web run test:e2e -- --reporter=line` to stream browser test progress.
+[Verification](../design/verification.md) describes test inputs, assertions and execution requirements.
 
 ## Generated contracts
 
@@ -108,7 +105,7 @@ Automated delivery/codec checks do not establish a broadcast's intelligibility, 
 
 ## Signal analysis tools
 
-Record I/Q (RAW) from the UI and download the `.sigmf` archive to preserve an interesting broadcast.
+Record I/Q (RAW) from the UI and download the `.sigmf` archive.
 The replay example applies saved reception settings through current DSP without opening USB:
 
 ```sh
@@ -124,22 +121,12 @@ Additional native examples provide diagnostics:
 
 | Example | Purpose |
 | --- | --- |
-| `fm_noise_probe` in `kanade-server` | Explicitly capture 81.3 MHz I/Q from an existing owner or replay that probe's frame format |
 | `fm_noise_analysis` in `kanade-recording` | Extract matched low-program-energy candidates and report RMS/spectral diagnostics |
 | `fm_stereo_analysis` in `kanade-recording` | Compare matched active-program intervals, L/R correlation and mid/side energy |
 | `fm_stereo_retention` in `kanade-recording` | Audit known independent/delayed/side-only synthetic programs without USB |
 
 Quiet/program selection is heuristic; music and speech can contaminate noise measurements.
 Side energy can itself be noise, so combine waveform-reference regressions with listening.
-Keep captures, comparison audio, JSON reports, hashes and listening notes in local storage/private task history; `captures/` is ignored.
-
-## Documentation and presentation
-
-Maintain the [documentation index](../README.md) alongside behavior changes.
-Keep algorithm sources and adaptations in [DSP design](../design/dsp.md), with named empirical parameters beside the implementation.
-Public guides describe reproducible operations; dated results and trial history stay in local Beads records and are not part of the source distribution.
-Retain dependency notices and source/rebuild instructions.
-Screenshots should show page content only, with a caption that distinguishes synthetic input from physical reception.
 
 ## Release packaging
 
@@ -148,7 +135,7 @@ The `kanade` release group owns the workspace and embedded frontend versions.
 The native CI matrix builds and accepts the actual macOS arm64/Linux x86_64 outputs before `make package PACKAGE_ARGS='--group kanade --output target/release-assets'` emits binaries, SBOMs and checksums.
 Packaging uses clean matching release-build receipts rather than rebuilding or relabeling older outputs.
 
-Run `make release RELEASE_ARGS=--json` to preview a version update and `make release` to apply the genuine notes and immutable preparation receipt.
+Run `make release RELEASE_ARGS=--json` to preview a version update and `make release` to prepare the version files, release notes and receipt locally.
 Signing, exact-revision CI, tagging and GitHub publication follow the [fixed CraftGuild release contract](https://github.com/craftguild/standards.rs/blob/be63eefb44a850a01f4cc065c66fff2fe558ee18/docs/guides/releases.md).
 Release preparation does not itself commit, tag, push, publish or install.
 Use the workflow's `installer_version` dispatch input to exercise a published stable version in temporary destinations on both native hosts without rebuilding.

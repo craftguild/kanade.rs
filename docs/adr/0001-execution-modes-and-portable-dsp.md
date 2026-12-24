@@ -5,9 +5,8 @@
 
 ## Context
 
-The original browser-first requirement placed USB access in WebUSB and signal processing in Rust/Wasm, with Rust serving static Next.js assets.
-Remote receivers, multiple listeners and unattended recording later required a native process that could own USB independently of a browser.
-A directly usable browser demonstration remained important, so native ownership could not replace the standalone path.
+Standalone reception requires browser-owned WebUSB access.
+Shared remote reception and unattended recording require a native USB owner with a process lifetime independent of browser tabs.
 
 ## Decision
 
@@ -23,7 +22,7 @@ Do not silently fall back between browser and native acquisition.
 ## Alternatives
 
 A static-server-only executable satisfies direct WebUSB reception but cannot provide browser-independent recording or a shared remote receiver.
-Native acquisition alone would lose the lightweight browser demonstration.
+Native acquisition alone would require a running native process for every receiver.
 Separate JavaScript and Rust DSP implementations would create different audio behavior and duplicate algorithm maintenance.
 
 ## Consequences

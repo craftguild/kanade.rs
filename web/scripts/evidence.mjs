@@ -90,12 +90,13 @@ export function supplemental(wasmBom, stats) {
   const lucide = records.find((record) => record.name === "lucide-react");
   if (!lucide) throw new Error("Missing Lucide icon package evidence");
   lucide.files.push(
+    "web/out/favicon.png",
     "web/out/icons/kanade-192.png",
     "web/out/icons/kanade-512.png",
     "web/out/notices/lucide.txt",
   );
   lucide.evidence +=
-    " PWA icons derive from Lucide AudioWaveform, rendered as raised glass over a generated marbled level-meter palette, with the package license retained.";
+    " The favicon and PWA icons derive from Lucide AudioWaveform, rendered as raised glass over a generated marbled level-meter palette, with the package license retained.";
   const tailwind = JSON.parse(
     readFileSync("node_modules/tailwindcss/package.json", "utf8"),
   );

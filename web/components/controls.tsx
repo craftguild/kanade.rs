@@ -3,6 +3,7 @@ import type { RadioModel } from "@/lib/use-radio";
 import { useI18n } from "@/lib/i18n/provider";
 import {
   audioModes,
+  supportsStereo,
   audioModeLabels,
   modeDefault,
   modes,
@@ -131,8 +132,8 @@ export default function Controls({ radio }: { radio: RadioModel }) {
         />
         <SelectField
           label={t("audioMode")}
-          value={settings.mode === "wfm" ? settings.audioMode : "mono"}
-          disabled={busy || settings.mode !== "wfm"}
+          value={supportsStereo(settings.mode) ? settings.audioMode : "mono"}
+          disabled={busy || !supportsStereo(settings.mode)}
           options={audioModes.map((value) => ({
             value,
             label: t(audioModeLabels[value]),

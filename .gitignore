@@ -21,6 +21,7 @@ web/test-results/
 /.cursor/
 /.agents/skills/beads/
 /CLAUDE.md
+/web/AGENTS.md
 .beads-credential-key
 *.gate.lock*
 

@@ -31,26 +31,26 @@ pub struct ComplexFir {
 impl ComplexFir {
     pub fn new(taps: Vec<f32>) -> Self {
         Self {
-            history: vec![Complex32::default(); taps.len()],
+            history: vec![Complex32::default(); taps.len() * 2],
             taps,
             cursor: 0,
         }
     }
     pub fn push(&mut self, sample: Complex32, evaluate: bool) -> Complex32 {
         self.history[self.cursor] = sample;
+        self.history[self.cursor + self.taps.len()] = sample;
         let mut output = Complex32::default();
         if evaluate {
-            let mut index = self.cursor;
-            for &tap in &self.taps {
-                output += self.history[index] * tap;
-                index = if index == 0 {
-                    self.taps.len() - 1
-                } else {
-                    index - 1
-                };
+            // Mirrored history preserves tap order in one contiguous read.
+            let history = &self.history[self.cursor + 1..self.cursor + 1 + self.taps.len()];
+            for (&tap, &sample) in self.taps.iter().zip(history.iter().rev()) {
+                output += sample * tap;
             }
         }
-        self.cursor = (self.cursor + 1) % self.taps.len();
+        self.cursor += 1;
+        if self.cursor == self.taps.len() {
+            self.cursor = 0;
+        }
         output
     }
 }
@@ -88,28 +88,33 @@ pub struct StereoFir {
 }
 
 impl StereoFir {
+    pub(crate) fn taps(&self) -> &[f32] {
+        &self.taps
+    }
     pub fn new(cutoff: f32, rate: f32) -> Self {
         let taps = lowpass(127, cutoff, rate);
         Self {
-            history: vec![[0.0; 2]; taps.len()],
+            history: vec![[0.0; 2]; taps.len() * 2],
             taps,
             cursor: 0,
         }
     }
     pub fn push(&mut self, sample: [f32; 2]) -> [f32; 2] {
         self.history[self.cursor] = sample;
+        self.history[self.cursor + self.taps.len()] = sample;
+        let history = &self.history[self.cursor + 1..self.cursor + 1 + self.taps.len()];
         let mut result = [0.0; 2];
-        let mut index = self.cursor;
-        for &tap in &self.taps {
-            result[0] += self.history[index][0] * tap;
-            result[1] += self.history[index][1] * tap;
-            index = if index == 0 {
-                self.taps.len() - 1
-            } else {
-                index - 1
-            };
+        for (&tap, sample) in self.taps.iter().zip(history.iter().rev()) {
+            result[0] += sample[0] * tap;
+            result[1] += sample[1] * tap;
         }
-        self.cursor = (self.cursor + 1) % self.taps.len();
+        self.cursor += 1;
+        if self.cursor == self.taps.len() {
+            self.cursor = 0;
+        }
         result
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -61,8 +61,7 @@ pub(super) fn pair(rate: u32, am: bool, clock: u64, envelope: f64, phase: &mut f
     let t = clock as f64 / rate as f64;
     let left = envelope * 0.3 * (TAU * 1000.0 * t).sin();
     let right = envelope * 0.2 * (TAU * 1700.0 * t).sin();
-    let mpx = (left + right) / 2.0
-        + (left - right) / 2.0 * (TAU * 38_000.0 * t).cos()
+    let mpx = (left + right) / 2.0 - (left - right) / 2.0 * (TAU * 38_000.0 * t).sin()
         + 0.1 * (TAU * 19_000.0 * t).cos();
     *phase = (*phase
         + TAU * (-512_000.0 + if am { 0.0 } else { 10_000.0 + mpx * 75_000.0 }) / rate as f64)

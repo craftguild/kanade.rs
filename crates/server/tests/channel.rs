@@ -12,8 +12,8 @@ fn channel(frequency_hz: u32, bandwidth_hz: u32) -> Channel {
 fn capture_rate_uses_three_quarters_of_a_known_maximum_or_the_fixed_fallback() {
     assert_eq!(automatic_rate(Some(3_200_000)), 2_400_000);
     assert_eq!(automatic_rate(Some(2_400_000)), 1_800_000);
-    assert_eq!(automatic_rate(None), 2_000_000);
-    assert_eq!(automatic_rate(Some(0)), 2_000_000);
+    assert_eq!(automatic_rate(None), 2_048_000);
+    assert_eq!(automatic_rate(Some(0)), 2_048_000);
 }
 #[test]
 fn center_moves_only_when_needed_and_keeps_every_channel_inside_the_usable_capture() {
