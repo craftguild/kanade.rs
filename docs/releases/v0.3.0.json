@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "group": "kanade",
+  "config_hash": "a4813ce1acd1de13ffde720ca6e05f22e54efaeb41ba99cbed12fc1c0af015b7",
+  "head": "451cda332b2a4cc69499efe7542312fbb16083e2",
+  "base": "v0.2.0",
+  "current": "0.2.0",
+  "next": "0.3.0",
+  "tag": "v0.3.0",
+  "bump": "minor",
+  "mode": "normal",
+  "prepared": false,
+  "receipt_path": "docs/releases/v0.3.0.json",
+  "notes": "# v0.3.0\n\nGroup: `kanade`\n\nCompare: `v0.2.0` → `451cda332b2a4cc69499efe7542312fbb16083e2`\n\n## Changes\n\n- feat: keep the screen awake during reception and reduce mobile display updates (451cda332b2a4cc69499efe7542312fbb16083e2)\n",
+  "changes": [
+    {
+      "path": "Cargo.toml",
+      "before": "2bd9f2885c8435cbbbfd2cbd223008635bf3df9fc232038e949ce05473239d8c",
+      "after": "c9505217ce75b5bc271444d94c894866135d07ac37d54d3f2cbc6c63b8f04ea3"
+    },
+    {
+      "path": "Cargo.lock",
+      "before": "02f0a2529018e9ad406f5a615d64256d890961974be12782db6bc79db09ce9f8",
+      "after": "0fad2ad74d8dec9edc32d8dcd8c3cb648258121ba3bb6caf74e10815f4d7230f"
+    },
+    {
+      "path": "web/package.json",
+      "before": "e9df592267e7acd18d13551e738d7c2c4f2fe47848394f4cce869815d8602a35",
+      "after": "5b6b49c08c4dbee80782c597c895d18524c72c4b5dadea68d237d010e5f9397f"
+    },
+    {
+      "path": "web/package-lock.json",
+      "before": "4104c7d88c78f1dc9f03203afee67d6dc0ec0d6186069bb604dbaba9f36300ad",
+      "after": "347dd4c71fc43b8de180d0106d14b83aa87db35d9a9f2f5bef8309cb64557ead"
+    },
+    {
+      "path": "docs/releases/v0.3.0.md",
+      "before": null,
+      "after": "b4702d0ff85f0f4e748bfdb004f73f845c304320f1cffda43eca134d560653a4"
+    }
+  ]
+}
