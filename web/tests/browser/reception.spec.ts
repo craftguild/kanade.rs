@@ -261,6 +261,39 @@ test("receives IQ through Wasm, plays PCM, retunes and reconnects", async ({
   expect(errors).toEqual([]);
 });
 
+test("changes display cadence across the phone breakpoint during reception", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 639, height: 900 });
+  await page.goto("/");
+  await page.getByLabel("Volume", { exact: true }).fill("0");
+  await page.getByRole("button", { name: "Listen", exact: true }).click();
+  await expect(page.getByText("STEREO", { exact: true })).toBeVisible();
+
+  const first = await measureDisplay(page, info);
+  await page.setViewportSize({ width: 640, height: 900 });
+  const wide = await measureDisplay(page, info);
+  await page.setViewportSize({ width: 639, height: 900 });
+  const last = await measureDisplay(page, info);
+
+  for (const narrow of [first, last]) {
+    expect(narrow.frames / narrow.seconds).toBeLessThanOrEqual(18);
+    expect(narrow.audioFrames / narrow.seconds).toBeLessThanOrEqual(18);
+  }
+  // A slow headless compositor can limit desktop presentation below its target.
+  if (wide.rafFrames / wide.seconds >= 40) {
+    expect(wide.frames / wide.seconds).toBeGreaterThan(20);
+    expect(wide.audioFrames / wide.seconds).toBeGreaterThan(20);
+  }
+  expect(wide.before.playedFrames).toBeGreaterThanOrEqual(
+    first.after.playedFrames,
+  );
+  expect(last.before.playedFrames).toBeGreaterThanOrEqual(
+    wide.after.playedFrames,
+  );
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+});
+
 test("reports invalid frequency and renders a narrow layout", async ({
   page,
 }) => {

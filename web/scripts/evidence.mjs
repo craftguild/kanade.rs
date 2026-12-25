@@ -93,6 +93,7 @@ export function supplemental(wasmBom, stats) {
     "web/out/favicon.png",
     "web/out/icons/kanade-192.png",
     "web/out/icons/kanade-512.png",
+    "web/out/icons/kanade-maskable-512.png",
     "web/out/notices/lucide.txt",
   );
   lucide.evidence +=

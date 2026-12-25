@@ -13,7 +13,7 @@ import {
   type Ring,
 } from "./ring";
 import type { AudioMeterValues } from "./audio-meter";
-import { DisplayFrames } from "./display-frames";
+import { DisplayFrames, watchDisplayFps } from "./display-frames";
 import { DisplayBuffer } from "./display-buffer";
 import { WebUsbSource } from "./usb/source";
 import {
@@ -86,6 +86,7 @@ export class RadioClient {
   private ring?: Ring;
   private display = new DisplayBuffer();
   private displayFrames = new DisplayFrames(1);
+  private unwatchDisplayFps?: () => void;
   private animation: number | undefined;
   private subscription?: Client;
   private unsubscribe?: () => void;
@@ -140,6 +141,10 @@ export class RadioClient {
     node.connect(this.gain).connect(this.audio.destination);
     await resume;
     this.worker = new Worker("/runtime/dsp-worker.js", { type: "module" });
+    this.unwatchDisplayFps = watchDisplayFps((fps) => {
+      this.resetDisplay(fps);
+      this.worker?.postMessage({ action: "displayFps", fps });
+    });
     const session = new Promise<void>((resolve, reject) => {
       const timer = setTimeout(
         () => reject(new Error("errConnectTimeout")),
@@ -282,6 +287,7 @@ export class RadioClient {
     return (this.closing ??= this.dispose());
   }
   private async dispose() {
+    this.unwatchDisplayFps?.();
     this.resetDisplay();
     const usb = this.usb?.close();
     this.unsubscribe?.();
@@ -315,11 +321,11 @@ export class RadioClient {
     if (this.display.length)
       this.animation = requestAnimationFrame(this.presentDisplay);
   };
-  private resetDisplay() {
+  private resetDisplay(fps?: number) {
     if (this.animation !== undefined) cancelAnimationFrame(this.animation);
     this.animation = undefined;
     this.display.clear();
-    this.displayFrames = new DisplayFrames(1);
+    this.displayFrames.reset(fps);
   }
   private send(
     action: string,

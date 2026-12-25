@@ -36,6 +36,16 @@ impl TestSource {
     pub fn restart(&mut self) {
         self.next = Instant::now();
     }
+    fn schedule_next(&mut self, now: Instant) {
+        let period =
+            Duration::from_secs_f64(CAPTURE_SAMPLES as f64 / self.rf.sample_rate_hz as f64);
+        // Keep ordinary timer jitter out of the sample clock. After a long
+        // pause, resume from now instead of delivering overdue blocks in a burst.
+        if now.saturating_duration_since(self.next) >= period / 2 {
+            self.next = now;
+        }
+        self.next += period;
+    }
     pub async fn read(&mut self) -> Vec<u8> {
         if self.stalled {
             return std::future::pending().await;
@@ -47,10 +57,7 @@ impl TestSource {
         // Match one native USB transfer. The IQ pool, not acquisition, splits
         // this into protocol-sized frames before WebSocket delivery.
         let count = CAPTURE_SAMPLES;
-        // Do not replay elapsed wall time as a burst after a busy test runner
-        // delays this producer. The fixture's sample clock remains continuous.
-        self.next = self.next.max(Instant::now())
-            + Duration::from_secs_f64(count as f64 / self.rf.sample_rate_hz as f64);
+        self.schedule_next(Instant::now());
         let rate = self.rf.sample_rate_hz;
         let am = self.rf.center_hz < 30_000_000 || self.rf.center_hz >= 118_000_000;
         if self.waveform.as_ref().is_none_or(|w| !w.matches(rate, am)) {
@@ -77,6 +84,19 @@ impl TestSource {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn timer_jitter_does_not_accumulate_in_the_capture_clock() {
+        let mut source = TestSource::default();
+        source.rf.sample_rate_hz = 2_400_000;
+        let start = source.next;
+        let period =
+            Duration::from_secs_f64(CAPTURE_SAMPLES as f64 / source.rf.sample_rate_hz as f64);
+        for _ in 0..200 {
+            source.schedule_next(source.next + Duration::from_millis(1));
+        }
+        assert_eq!(source.next, start + period * 200);
+    }
 
     #[tokio::test]
     async fn overdue_iq_generation_cooperates_before_advancing_samples() {

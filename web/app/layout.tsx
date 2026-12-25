@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: {
     icon: { url: "/favicon.png", type: "image/png", sizes: "64x64" },
-    apple: "/icons/kanade-192.png",
+    apple: "/icons/kanade-maskable-512.png",
   },
 };
 export const viewport: Viewport = {

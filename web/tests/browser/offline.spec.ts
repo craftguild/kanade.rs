@@ -48,6 +48,17 @@ test("offline startup preserves Wasm, audio workers, fonts, manifest and isolati
   ).toBeVisible();
   const result = await page.evaluate(async () => {
     const manifest = await (await fetch("/manifest.webmanifest")).json();
+    const icons = await Promise.all(
+      manifest.icons.map(
+        async (icon: { src: string; purpose: string; sizes: string }) => {
+          const image = new Image();
+          image.src = icon.src;
+          await image.decode();
+          const size = `${image.naturalWidth}x${image.naturalHeight}`;
+          return [icon.purpose, icon.sizes, size];
+        },
+      ),
+    );
     const wasm = await WebAssembly.compileStreaming(
       fetch("/runtime/kanade_wasm_bg.wasm"),
     );
@@ -75,7 +86,8 @@ test("offline startup preserves Wasm, audio workers, fonts, manifest and isolati
       isolated: crossOriginIsolated,
       wasm: wasm instanceof WebAssembly.Module,
       reply,
-      manifest,
+      icons,
+      startUrl: manifest.start_url,
       font: document.fonts.check('14px "IBM Plex Mono"'),
     };
   });
@@ -83,10 +95,16 @@ test("offline startup preserves Wasm, audio workers, fonts, manifest and isolati
   expect(result.wasm).toBe(true);
   expect(result.reply.error).toBeUndefined();
   expect(result.font).toBe(true);
-  expect(
-    result.manifest.icons.map((icon: { sizes: string }) => icon.sizes),
-  ).toEqual(["192x192", "512x512"]);
-  expect(result.manifest.start_url).toBe("/");
+  expect(result.icons).toEqual([
+    ["any", "192x192", "192x192"],
+    ["any", "512x512", "512x512"],
+    ["maskable", "512x512", "512x512"],
+  ]);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+    "href",
+    "/icons/kanade-maskable-512.png",
+  );
+  expect(result.startUrl).toBe("/");
 });
 
 test("runtime mode is network-first, transport-fallback only, never fabricated", async ({

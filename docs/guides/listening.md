@@ -6,6 +6,10 @@ Connect a compatible receiver and an antenna suitable for the target frequency, 
 Listen connects and applies the selected settings.
 Stop ends listening in this UI and keeps the last spectrum and waterfall visible until the next start.
 The receiver stays open while another session or recording uses it.
+During reception, a visible browser tab or installed app requests a [screen wake lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) to prevent automatic screen sleep.
+Stopping, suspending or hiding the receiver releases the lock.
+The app requests it again when visible reception resumes.
+Playback continues if the browser lacks support or the operating system denies the request.
 The display uses twelve digits, such as 000.080.000.000 Hz for 80 MHz or 001.000.000.000 Hz for 1 GHz.
 Click the upper half of a digit to add its place value, or the lower half to subtract it; focused digits also respond to Arrow Up/Down.
 Use Edit frequency to type either plain integer Hz or the same dot-separated groups; Enter applies and Escape cancels.
@@ -16,6 +20,9 @@ Raw I/Q monitors the selected complex baseband as resampled left-I/right-Q audio
 Display span starts at 2048 kHz.
 Full capture follows the actual capture width.
 Display span affects the plots while the USB acquisition rate stays fixed.
+Below 40 rem of viewport width (normally 640 CSS pixels), the spectrum, waterfall and level meters update at up to 15 fps to reduce processing load.
+At 40 rem and wider, they target 60 fps.
+The browser and installed app switch automatically as the window changes size or the device rotates.
 The spectrum shows the pointer frequency in a tooltip; clicking selects that displayed value, and the center button requests an RF-center change from the source, which recalculates a shared center that retains every subscribed channel.
 One listener centers exactly on the selected frequency; with peers, the source uses the nearest feasible RF center.
 All UIs receive the resulting capture configuration, and both plots keep their display window inside the actual data.

@@ -76,4 +76,5 @@ export async function measureDisplay(page: Page, info: TestInfo) {
     body: JSON.stringify(result),
     contentType: "application/json",
   });
+  return result;
 }

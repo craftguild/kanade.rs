@@ -18,7 +18,7 @@ let socket: WebSocket | undefined;
 let resets = 0,
   audioDrops = 0,
   pcmFrames = 0;
-let displayFrames = new DisplayFrames();
+const displayFrames = new DisplayFrames();
 let displaySamples = 0,
   audioRate = 48000;
 let enabled = false;
@@ -26,7 +26,10 @@ let enabled = false;
 self.onmessage = async ({ data }) => {
   const { id, action } = data;
   try {
-    if (action === "init") {
+    if (action === "displayFps") {
+      displayFrames.reset(data.fps);
+      return;
+    } else if (action === "init") {
       await init({ module_or_path: "/runtime/kanade_wasm_bg.wasm" });
       receiver = new BrowserReceiver(data.audioRate);
       audioRate = data.audioRate;
@@ -151,5 +154,5 @@ function present(pcm: Float32Array) {
 function resetPlayback() {
   resetRing(ring);
   displaySamples = 0;
-  displayFrames = new DisplayFrames();
+  displayFrames.reset();
 }

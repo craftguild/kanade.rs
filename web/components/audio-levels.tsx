@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { AudioMeterValues } from "@/lib/audio-meter";
 import { useI18n } from "@/lib/i18n/provider";
-import { DisplayFrames } from "@/lib/display-frames";
+import { DisplayFrames, watchDisplayFps } from "@/lib/display-frames";
 
 const silence: AudioMeterValues = {
   levels: [0, 0],
@@ -27,6 +27,7 @@ export default function AudioLevels({
   useEffect(() => {
     let frame = 0;
     const frames = new DisplayFrames(1);
+    const unwatch = watchDisplayFps((fps) => frames.reset(fps));
     function update(now: number) {
       if (frames.due(now)) {
         setValues(read() ?? silence);
@@ -34,7 +35,10 @@ export default function AudioLevels({
       frame = requestAnimationFrame(update);
     }
     frame = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      unwatch();
+      cancelAnimationFrame(frame);
+    };
   }, [read]);
   return (
     <section

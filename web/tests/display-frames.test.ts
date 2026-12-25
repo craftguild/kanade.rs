@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { DisplayFrames } from "../lib/display-frames";
 
-describe("60 fps displays", () => {
+describe("display cadence", () => {
+  it("keeps the narrow rate across playback resets and restores 60 fps on widening", () => {
+    const frames = new DisplayFrames();
+    const count = (start: number) => {
+      let updates = 0;
+      for (let time = start; time < start + 2000; time += 16)
+        if (frames.due(time)) updates++;
+      return updates;
+    };
+    frames.reset(15);
+    expect(count(0)).toBe(30);
+    frames.reset();
+    expect(count(0)).toBe(30);
+    frames.reset(60);
+    expect(count(2000)).toBe(120);
+    frames.reset(15);
+    expect(count(4000)).toBe(30);
+  });
+
   it("keeps 60 fps on 60/75/120/144 Hz displays without interval rounding drift", () => {
     for (const refresh of [60, 75, 120, 144]) {
       const frames = new DisplayFrames(1);

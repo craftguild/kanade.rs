@@ -83,6 +83,9 @@ Native recorders tap I/Q before this pool and before browser acknowledgements.
 
 A dedicated Worker runs Rust/Wasm demodulation, filtering, noise reduction and FFT analysis.
 An AudioWorklet consumes stereo PCM through bounded shared-memory transport.
+The listening session requests a screen wake lock while the document is visible and the receiver is receiving.
+The browser owns this temporary lock, and the UI releases pending grants when listening ends or the document is hidden.
+Recording alone leaves the screen sleep policy to the device.
 Configuration and generation changes clear stale processing/output state; browser settings become current only after application succeeds.
 [DSP design](dsp.md) describes mode-specific filters, Audio mode and optional pilot/sideband observations.
 Mono output selection does not stop observations used by noise reduction.
@@ -92,7 +95,8 @@ The [method sources](../ip/README.md) identify implemented NR methods and their 
 The worklet measures L/R RMS and peaks before playback volume.
 Peaks hold for 500 ms and fall at 18 dB/s using consumed-audio time.
 Meter geometry spans -60 to +3 dBFS, with visible ticks through 0 dBFS.
-Spectrum, waterfall, levels and signal snapshots target 60 fps independently of USB block delivery.
+The spectrum FFT, waterfall, levels and signal display target 15 fps below a viewport width of 40 rem and 60 fps at wider sizes.
+Viewport changes update the display clocks without resetting the receiver or PCM buffer.
 A bounded visual queue presents distinct FFT windows and drops old images if rendering falls behind.
 Canvas resize redraws FFT data and bounded waterfall history at the new resolution.
 An intentional Stop retains the last plots; a new session or unexpected loss clears them.

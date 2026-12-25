@@ -117,8 +117,10 @@ async fn serves_embedded_html_workers_wasm_and_isolation_headers() {
         "/third-party/ibm-plex-mono/LICENSE",
         "/sw.js",
         "/manifest.webmanifest",
+        "/favicon.png",
         "/icons/kanade-192.png",
         "/icons/kanade-512.png",
+        "/icons/kanade-maskable-512.png",
         "/notices/lucide.txt",
     ] {
         let response = client.get(format!("{base}{path}")).send().await.unwrap();
@@ -141,7 +143,11 @@ async fn serves_embedded_html_workers_wasm_and_isolation_headers() {
         } else if path == "/manifest.webmanifest" {
             let manifest: serde_json::Value = response.json().await.unwrap();
             assert_eq!(manifest["start_url"], "/");
-            assert_eq!(manifest["icons"].as_array().unwrap().len(), 2);
+            let icons = manifest["icons"].as_array().unwrap();
+            assert_eq!(icons.len(), 3);
+            assert!(icons.iter().any(|icon| {
+                icon["purpose"] == "maskable" && icon["src"] == "/icons/kanade-maskable-512.png"
+            }));
         } else {
             assert!(!response.bytes().await.unwrap().is_empty());
         }

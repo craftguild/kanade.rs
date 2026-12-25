@@ -9,6 +9,23 @@ test("releases partial sessions after start/stop failures and retries with one b
   page,
   request,
 }) => {
+  const locks: string[] = [];
+  await page.exposeFunction("observeWakeLock", (event: string) => {
+    locks.push(event);
+  });
+  await page.addInitScript(() => {
+    const observe = Reflect.get(window, "observeWakeLock");
+    Object.defineProperty(navigator, "wakeLock", {
+      value: {
+        async request(type: string) {
+          await observe(type);
+          return Object.assign(new EventTarget(), {
+            release: () => observe("released"),
+          });
+        },
+      },
+    });
+  });
   let releaseStart!: () => void;
   const heldStart = new Promise<void>((resolve) => {
     releaseStart = resolve;
@@ -76,10 +93,12 @@ test("releases partial sessions after start/stop failures and retries with one b
     await expect(start).toBeEnabled();
     await expect(device).toBeEnabled();
     await expect.poll(() => sessionEnded(0)).toBe(true);
+    expect(locks).toEqual([]);
 
     await start.click();
     await expect(stop).toBeEnabled();
     await expect(device).toBeDisabled();
+    await expect.poll(() => locks).toEqual(["screen"]);
     await stop.click();
     await expect(page.getByTestId("receiver-error")).toContainText(
       "Injected stop failure",
@@ -87,6 +106,7 @@ test("releases partial sessions after start/stop failures and retries with one b
     await expect(start).toBeEnabled();
     await expect(device).toBeEnabled();
     await expect.poll(() => sessionEnded(1)).toBe(true);
+    await expect.poll(() => locks).toEqual(["screen", "released"]);
 
     await start.click();
     await expect(stop).toBeEnabled();
@@ -94,6 +114,9 @@ test("releases partial sessions after start/stop failures and retries with one b
     await expect(start).toBeEnabled();
     await expect(device).toBeEnabled();
     await expect.poll(() => sessionEnded(2)).toBe(true);
+    await expect
+      .poll(() => locks)
+      .toEqual(["screen", "released", "screen", "released"]);
     expect(streamIds).toHaveLength(3);
     expect(new Set(streamIds).size).toBe(3);
     await expect(page.getByTestId("receiver-error")).not.toBeVisible();

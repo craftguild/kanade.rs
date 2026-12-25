@@ -5,6 +5,7 @@ import { chooseUsbDevice, usbId, watchUsbDevices } from "./usb/devices";
 import { useI18n } from "./i18n/provider";
 import { UiError } from "./i18n/provider";
 import { usePreferences } from "./preferences";
+import { keepScreenAwake } from "./screen-wake-lock";
 import {
   MIN_FREQUENCY_HZ,
   MAX_FREQUENCY_HZ,
@@ -31,6 +32,8 @@ export function useRadio(standalone = false) {
   const setVolume = (volume: number) => update({ volume });
   const [status, setStatus] = useState<Receiver | null>(null),
     [metrics, setMetrics] = useState<Metrics | null>(null);
+  const receiving = active && status?.state === "receiving";
+  useEffect(() => (receiving ? keepScreenAwake() : undefined), [receiving]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>("");
   const client = useRef<RadioClient | null>(null),
